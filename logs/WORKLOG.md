@@ -77,3 +77,24 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Problems found & how handled:**
   - `gh auth login` run by the user on the host is isolated from the snap sandbox (`/home/magiclab/.config/gh` and `/home/magiclab/.ssh` are `Permission denied`). Documented the exact `gh repo create` command for the user to run on the host.
 - **Next step:** Begin Phase 2 (Architecture and interface specification) on branch `phase-2-architecture`.
+
+## 2026-12-15 12:09:58 +0530 — GitHub Repo Created & Phase 2 Complete
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** GitHub push + Phase 2 (Architecture and interface specification)
+- **What was done:**
+  - Authenticated `gh` via user-provided PAT (`gh auth login --with-token`), created public repo `kiranvishal24/QuantumErrorCorrection`, pushed `main` and tags (`phase-0-start`, `phase-0-complete`).
+  - Tagged `phase-2-start` and branched `phase-2-architecture`.
+  - Wrote and ran `scripts/phase2_dem_sizing.py` for `d = 3, 5, 7, 11` (`rounds = 2d`) to measure real Stim DEM node/edge/degree/weight statistics.
+  - Created `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h`, `docs/PHASE2_ARCHITECTURE_SPEC.md`, `docs/PHASE2_MEMORY_BUDGET.md`, `docs/PHASE2_TEST_PLAN.md`, and `docs/PHASE2_PAPER_TRACE.md`.
+  - Verified all Phase 2 exit-gate criteria (interfaces specified, 52/912 BRAM36 budget at `d = 11` capacity, paper trace verified).
+- **Files created or changed:**
+  - `scripts/phase2_dem_sizing.py`
+  - `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h`
+  - `docs/PHASE2_ARCHITECTURE_SPEC.md`, `docs/PHASE2_MEMORY_BUDGET.md`, `docs/PHASE2_TEST_PLAN.md`, `docs/PHASE2_PAPER_TRACE.md`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `gh repo create kiranvishal24/QuantumErrorCorrection --public --source=. --remote=origin --push` -> Created & pushed.
+  - `python3 scripts/phase2_dem_sizing.py` -> `d=3`: 48 nodes/174 edges/deg 8; `d=5`: 240/1062/12; `d=7`: 672/3238/12; `d=11`: 2640/13758/12; weights `2.75..6.62`.
+- **Git commit / branch:** Committed on `phase-2-architecture`, merged to `main`, tagged `phase-2-complete`, pushed to `origin`.
+- **Problems found & how handled:** None.
+- **Next step:** Tag `phase-3-start`, branch `phase-3-uf-core-v1`, implement `rtl/uf_core.sv` and `tb/tb_uf_core_plain.sv`, and provide Vivado 2024.2 GUI instructions for `xsim` and synthesis.
