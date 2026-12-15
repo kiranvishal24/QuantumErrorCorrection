@@ -39,3 +39,8 @@ All project design and process decisions are recorded here with timestamps and a
 - **Date:** 2026-12-15 11:30:44 +0530
 - **Choice made:** Remove Phase 1 (software golden model) and all golden-model co-simulation gates; verify RTL directly in Vivado `xsim` with self-checking SystemVerilog testbenches, using Stim for test vectors and PyMatching as the PS-side statistical baseline in Phases 5–9.
 - **Approved by:** User (2026-12-15 11:28:15 +0530).
+
+## DEC-007 — Pure Verilog (.v / .vh) Only, No SystemVerilog (.sv)
+- **Date:** 2026-12-15 14:07:34 +0530
+- **Choice made:** All RTL and testbench sources across the entire project must be pure Verilog-2001 (`.v` / `.vh`), not SystemVerilog (`.sv`).
+- **Approved by:** User (2026-12-15 14:07:22 +0530).

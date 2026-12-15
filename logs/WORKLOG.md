@@ -117,3 +117,20 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Committed and pushed on `phase-3-uf-core-v1`.
 - **Problems found & how handled:** None.
 - **Next step:** User runs `xsim` simulation and Synthesis in Vivado 2024.2 GUI per `vivado/PHASE3_GUI_INSTRUCTIONS.md` and reports results.
+
+## 2026-12-15 14:07:34 +0530 — Convert Phase 3 RTL & TB to Pure Verilog (.v)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 3 — Enforce Verilog-only (`.v`/`.vh`) rule (`DEC-007`)
+- **What was done:**
+  - Renamed `rtl/uf_core.sv` to `rtl/uf_core.v` (pure Verilog-2001).
+  - Replaced `tb/tb_uf_core_plain.sv` with pure Verilog-2001 `tb/tb_uf_core_plain.v` (removed `string`, `$sformatf`, `$fatal`).
+  - Updated `vivado/PHASE3_GUI_INSTRUCTIONS.md`, `docs/PHASE_STATUS.md`, `HANDOFF.md`, and logged `DEC-007` in `logs/DECISIONS.md`.
+- **Files created or changed:**
+  - `rtl/uf_core.v` (renamed from `.sv`)
+  - `tb/tb_uf_core_plain.v` (replaces `.sv`)
+  - `vivado/PHASE3_GUI_INSTRUCTIONS.md`, `logs/DECISIONS.md`, `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `git mv rtl/uf_core.sv rtl/uf_core.v && git rm tb/tb_uf_core_plain.sv`
+- **Git commit / branch:** Committed and pushed on `phase-3-uf-core-v1`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_uf_core_plain.v` in Vivado `xsim` and Synthesis on `uf_core.v`.

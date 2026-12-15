@@ -2,6 +2,7 @@
 `include "../rtl/qec_uf_defs.vh"
 
 // Self-checking Vivado xsim testbench for Phase 3: uf_core (plain mode, d=3 and d=5)
+// Pure Verilog-2001 (no SystemVerilog constructs).
 module tb_uf_core_plain;
 
     localparam integer MAX_NODES = 512;
@@ -13,7 +14,8 @@ module tb_uf_core_plain;
     localparam integer WEIGHT_W  = 6;
     localparam [NODE_W-1:0] BOUNDARY_ID = {NODE_W{1'b1}};
 
-    reg                 clk = 1'b0;
+    reg                 clk;
+    initial clk = 1'b0;
     always #5 clk = ~clk; // 100 MHz simulation clock
 
     reg                 rst_n;
@@ -72,16 +74,17 @@ module tb_uf_core_plain;
     );
 
     // Shadow copy of graph in TB for invariant verification
-    reg [NODE_W-1:0] tb_edge_a [0:MAX_EDGES-1];
-    reg [NODE_W-1:0] tb_edge_b [0:MAX_EDGES-1];
-    reg              tb_edge_obs[0:MAX_EDGES-1];
+    reg [NODE_W-1:0]    tb_edge_a [0:MAX_EDGES-1];
+    reg [NODE_W-1:0]    tb_edge_b [0:MAX_EDGES-1];
+    reg                 tb_edge_obs[0:MAX_EDGES-1];
     reg [MAX_NODES-1:0] tb_in_defects;
-    integer          tb_adj_cnt[0:MAX_NODES-1];
-    integer          tb_adj_list[0:MAX_NODES-1][0:31];
-    integer          total_tests = 0;
-    integer          total_fails = 0;
+    integer             tb_adj_cnt[0:MAX_NODES-1];
+    integer             tb_adj_list[0:MAX_NODES-1][0:31];
+    integer             total_tests;
+    integer             total_fails;
 
-    task automatic clear_graph_shadow(input integer n_nodes);
+    task clear_graph_shadow;
+        input integer n_nodes;
         integer i;
         begin
             for (i = 0; i < n_nodes; i = i + 1) begin
@@ -90,13 +93,12 @@ module tb_uf_core_plain;
         end
     endtask
 
-    task automatic write_edge(
-        input integer eid,
-        input integer na,
-        input integer nb,
-        input integer w,
-        input integer obs
-    );
+    task write_edge;
+        input integer eid;
+        input integer na;
+        input integer nb;
+        input integer w;
+        input integer obs;
         begin
             tb_edge_a[eid]   = na[NODE_W-1:0];
             tb_edge_b[eid]   = nb[NODE_W-1:0];
@@ -118,7 +120,8 @@ module tb_uf_core_plain;
         end
     endtask
 
-    task automatic finalize_nodes_and_adj(input integer n_nodes);
+    task finalize_nodes_and_adj;
+        input integer n_nodes;
         integer i, k, off;
         begin
             off = 0;
@@ -132,7 +135,7 @@ module tb_uf_core_plain;
                     @(posedge clk);
                     tbl_we    <= 1'b1;
                     tbl_sel   <= 2'd2;
-                    tbl_addr  <= (off + k);
+                    tbl_addr  <= off + k;
                     tbl_wdata <= {50'd0, tb_adj_list[i][k][13:0]};
                 end
                 off = off + tb_adj_cnt[i];
@@ -142,10 +145,9 @@ module tb_uf_core_plain;
         end
     endtask
 
-    // Build a 1-round code-capacity planar grid graph of size (R x C) checks
-    // Every check connects to right (if c+1 < C else boundary) and down (if r+1 < R else boundary)
-    // Logical Z observable = left boundary / column-0 edges
-    task automatic build_grid_graph(input integer rows, input integer cols);
+    task build_grid_graph;
+        input integer rows;
+        input integer cols;
         integer r, c, n, eid, n_nodes;
         begin
             n_nodes = rows * cols;
@@ -154,7 +156,6 @@ module tb_uf_core_plain;
             for (r = 0; r < rows; r = r + 1) begin
                 for (c = 0; c < cols; c = c + 1) begin
                     n = r * cols + c;
-                    // Horizontal right edge
                     if (c + 1 < cols) begin
                         write_edge(eid, n, n + 1, 2, 0);
                         eid = eid + 1;
@@ -162,12 +163,10 @@ module tb_uf_core_plain;
                         write_edge(eid, n, BOUNDARY_ID, 2, 0);
                         eid = eid + 1;
                     end
-                    // Left boundary on column 0 (carries logical observable)
                     if (c == 0) begin
                         write_edge(eid, n, BOUNDARY_ID, 2, 1);
                         eid = eid + 1;
                     end
-                    // Vertical down edge
                     if (r + 1 < rows) begin
                         write_edge(eid, n, n + cols, 2, 0);
                         eid = eid + 1;
@@ -175,7 +174,6 @@ module tb_uf_core_plain;
                         write_edge(eid, n, BOUNDARY_ID, 2, 0);
                         eid = eid + 1;
                     end
-                    // Top boundary on row 0
                     if (r == 0) begin
                         write_edge(eid, n, BOUNDARY_ID, 2, 0);
                         eid = eid + 1;
@@ -188,7 +186,9 @@ module tb_uf_core_plain;
         end
     endtask
 
-    task automatic run_and_check(input [MAX_NODES-1:0] defects, input string test_name);
+    task run_and_check;
+        input [MAX_NODES-1:0] defects;
+        input integer test_id;
         integer i, eid, timeout;
         reg [MAX_NODES-1:0] syn_check;
         reg                 obs_check;
@@ -196,7 +196,6 @@ module tb_uf_core_plain;
             total_tests = total_tests + 1;
             tb_in_defects = defects;
 
-            // Load defects
             for (i = 0; i < cfg_num_nodes; i = i + 1) begin
                 @(posedge clk);
                 defect_wr_en   <= 1'b1;
@@ -206,25 +205,22 @@ module tb_uf_core_plain;
             @(posedge clk);
             defect_wr_en <= 1'b0;
 
-            // Pulse start
             @(posedge clk);
             start <= 1'b1;
             @(posedge clk);
             start <= 1'b0;
 
-            // Wait for done
             timeout = 0;
             while (!done && timeout < 500000) begin
                 @(posedge clk);
                 timeout = timeout + 1;
             end
             if (!done) begin
-                $display("FAIL [%s]: timeout waiting for done!", test_name);
+                $display("FAIL [test_id=%0d]: timeout waiting for done!", test_id);
                 total_fails = total_fails + 1;
                 disable run_and_check;
             end
 
-            // Verify syndrome cancellation and observable XOR
             syn_check = {MAX_NODES{1'b0}};
             obs_check = 1'b0;
             for (eid = 0; eid < cfg_num_edges; eid = eid + 1) begin
@@ -241,13 +237,14 @@ module tb_uf_core_plain;
 
             for (i = 0; i < cfg_num_nodes; i = i + 1) begin
                 if (syn_check[i] !== tb_in_defects[i]) begin
-                    $display("FAIL [%s]: syndrome mismatch at node %0d (got %b, exp %b)",
-                             test_name, i, syn_check[i], tb_in_defects[i]);
+                    $display("FAIL [test_id=%0d]: syndrome mismatch at node %0d (got %b, exp %b)",
+                             test_id, i, syn_check[i], tb_in_defects[i]);
                     total_fails = total_fails + 1;
                 end
             end
             if (obs_check !== pred_obs) begin
-                $display("FAIL [%s]: pred_obs mismatch (got %b, exp %b)", test_name, pred_obs, obs_check);
+                $display("FAIL [test_id=%0d]: pred_obs mismatch (got %b, exp %b)",
+                         test_id, pred_obs, obs_check);
                 total_fails = total_fails + 1;
             end
         end
@@ -258,61 +255,60 @@ module tb_uf_core_plain;
     reg [MAX_NODES-1:0] rand_def;
 
     initial begin
-        rst_n         = 1'b0;
-        cfg_num_nodes = 0;
-        cfg_num_edges = 0;
-        cfg_mode      = `QEC_MODE_PLAIN;
-        tbl_we        = 1'b0;
-        tbl_sel       = 0;
-        tbl_addr      = 0;
-        tbl_wdata     = 0;
-        defect_wr_en  = 1'b0;
-        defect_wr_addr= 0;
-        defect_wr_data= 0;
-        start         = 1'b0;
-        corr_rd_addr  = 0;
-        lfsr          = 32'hCAFE_BEEF;
+        total_tests    = 0;
+        total_fails    = 0;
+        rst_n          = 1'b0;
+        cfg_num_nodes  = 0;
+        cfg_num_edges  = 0;
+        cfg_mode       = `QEC_MODE_PLAIN;
+        tbl_we         = 1'b0;
+        tbl_sel        = 0;
+        tbl_addr       = 0;
+        tbl_wdata      = 0;
+        defect_wr_en   = 1'b0;
+        defect_wr_addr = 0;
+        defect_wr_data = 0;
+        start          = 1'b0;
+        corr_rd_addr   = 0;
+        lfsr           = 32'hCAFE_BEEF;
 
         repeat (5) @(posedge clk);
         rst_n = 1'b1;
 
-        // -------------------------------------------------------------------
-        // d = 3 (2x2 = 4 check nodes)
-        // -------------------------------------------------------------------
         $display("=== Testing d=3 (2x2 grid) ===");
         build_grid_graph(2, 2);
-        run_and_check(512'h0, "d3_zero_defects");
-        run_and_check(512'h1, "d3_single_defect_0");
-        run_and_check(512'h3, "d3_adj_pair_0_1");
-        run_and_check(512'h9, "d3_diag_pair_0_3");
-        run_and_check(512'hF, "d3_all_defects");
+        run_and_check(512'h0, 1);
+        run_and_check(512'h1, 2);
+        run_and_check(512'h3, 3);
+        run_and_check(512'h9, 4);
+        run_and_check(512'hF, 5);
 
         for (t = 0; t < 1000; t = t + 1) begin
             lfsr = {lfsr[30:0], lfsr[31] ^ lfsr[21] ^ lfsr[1] ^ lfsr[0]};
             rand_def = {{(MAX_NODES-4){1'b0}}, lfsr[3:0]};
-            run_and_check(rand_def, $sformatf("d3_rand_%0d", t));
+            run_and_check(rand_def, 100 + t);
         end
 
-        // -------------------------------------------------------------------
-        // d = 5 (3x4 = 12 check nodes)
-        // -------------------------------------------------------------------
         $display("=== Testing d=5 (3x4 grid) ===");
         build_grid_graph(3, 4);
-        run_and_check(512'h000, "d5_zero_defects");
-        run_and_check(512'h001, "d5_single_defect_0");
-        run_and_check(512'h801, "d5_long_chain_0_11");
-        run_and_check(512'hFFF, "d5_all_defects");
+        run_and_check(512'h000, 2001);
+        run_and_check(512'h001, 2002);
+        run_and_check(512'h801, 2003);
+        run_and_check(512'hFFF, 2004);
 
         for (t = 0; t < 1000; t = t + 1) begin
             lfsr = {lfsr[30:0], lfsr[31] ^ lfsr[21] ^ lfsr[1] ^ lfsr[0]};
             rand_def = {{(MAX_NODES-12){1'b0}}, lfsr[11:0]};
-            run_and_check(rand_def, $sformatf("d5_rand_%0d", t));
+            run_and_check(rand_def, 3000 + t);
         end
 
         $display("==================================================");
         $display("Phase 3 Plain UF Summary: %0d tests, %0d failures", total_tests, total_fails);
         $display("==================================================");
-        if (total_fails != 0) $fatal(1, "Phase 3 testbench failed!");
+        if (total_fails != 0) begin
+            $display("FATAL: Phase 3 testbench failed!");
+            $stop;
+        end
         $finish;
     end
 

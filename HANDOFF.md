@@ -10,12 +10,12 @@
 - **Phase 1:** Skipped per `CR-003`.
 - **Phase 2:** Architecture, memory budget (`52 / 912` BRAM36), test plan, paper trace, and shared headers complete (`phase-2-complete`).
 - **Phase 3 (`phase-3-uf-core-v1`):**
-  - Implemented sequential sweep-based Union-Find + peeling core in `rtl/uf_core.sv`.
-  - Implemented self-checking `xsim` testbench `tb/tb_uf_core_plain.sv` (directed + 1,000 random `d = 3` and 1,000 random `d = 5` tests = 2,009 total tests).
+  - Implemented sequential sweep-based Union-Find + peeling core in pure Verilog (`rtl/uf_core.v`).
+  - Implemented self-checking pure-Verilog `xsim` testbench `tb/tb_uf_core_plain.v` (directed + 1,000 random `d = 3` and 1,000 random `d = 5` tests = 2,009 total tests).
   - Wrote Vivado 2024.2 GUI instructions in `vivado/PHASE3_GUI_INSTRUCTIONS.md`.
 
 ## What Is In Progress
-- Waiting for user to run `tb_uf_core_plain.sv` in Vivado 2024.2 `xsim` and run Synthesis on `uf_core.sv` per `vivado/PHASE3_GUI_INSTRUCTIONS.md`, and share the results.
+- Waiting for user to run `tb_uf_core_plain.v` in Vivado 2024.2 `xsim` and run Synthesis on `uf_core.v` per `vivado/PHASE3_GUI_INSTRUCTIONS.md`, and share the results.
 
 ## Exact Next Steps
 1. User executes `vivado/PHASE3_GUI_INSTRUCTIONS.md` (create project, run `xsim`, run synthesis, share pass/fail + utilization/timing reports).
