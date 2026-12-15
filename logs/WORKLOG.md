@@ -154,3 +154,24 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Problems found & how handled:**
   - `synth_1` did not have a clock `.xdc` constraint yet; will add a baseline clock constraint `.xdc` in Phase 4.
 - **Next step:** Tag `phase-4-start`, branch `phase-4-weighted-graph`, and implement Phase 4 (weighted growth, runtime graph reload testbench with real Stim circuit-level DEMs, and clock `.xdc`).
+
+## 2026-12-15 14:34:38 +0530 — Phase 4 RTL, Circuit-Level DEM Vectors, Testbench & Constraints Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 4 — Weighted growth and runtime graph loading
+- **What was done:**
+  - Tagged `phase-4-start` and created branch `phase-4-weighted-graph`.
+  - Wrote and ran `scripts/dem_to_tables.py` to generate real Stim circuit-level DEM tables and 100-shot syndrome vectors for `d=3` (48 nodes, 174 edges, 300 adj) and `d=5` (240 nodes, 1062 edges, 1992 adj) in `tb/vectors/`.
+  - Documented decomposition and 6-bit integer quantisation in `docs/PHASE4_DEM_DECOMPOSITION.md`.
+  - Implemented pure Verilog `rtl/uf_axi_ctrl.v` (AXI4-Lite register map & runtime table loader) and `rtl/uf_top.v`.
+  - Added 100 MHz baseline constraint `vivado/constraints/zcu102_clk.xdc`.
+  - Implemented `tb/tb_uf_core_weighted.v` (202 tests including runtime `d=3` -> `d=5` reload without resynthesis) and `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
+- **Files created or changed:**
+  - `scripts/dem_to_tables.py`, `docs/PHASE4_DEM_DECOMPOSITION.md`
+  - `rtl/uf_axi_ctrl.v`, `rtl/uf_top.v`, `vivado/constraints/zcu102_clk.xdc`
+  - `tb/tb_uf_core_weighted.v`, `tb/vectors/*.hex`
+  - `vivado/PHASE4_GUI_INSTRUCTIONS.md`, `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 scripts/dem_to_tables.py` -> `[d3_r6] nodes=48, edges=174, adj=300, shots=100`; `[d5_r10] nodes=240, edges=1062, adj=1992, shots=100`
+- **Git commit / branch:** Committed and pushed on `phase-4-weighted-graph`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_uf_core_weighted.v` in Vivado `xsim` and `synth_1` on `uf_top.v` per `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
