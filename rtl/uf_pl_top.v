@@ -12,6 +12,8 @@ module uf_pl_top #(
     parameter integer ADJ_W     = 15,
     parameter integer WEIGHT_W  = 6
 ) (
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 s_axi_aclk CLK" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF s_axi:s_axis:m_axis, ASSOCIATED_RESET s_axi_aresetn, FREQ_HZ 99990005" *)
     input  wire        s_axi_aclk,
     input  wire        s_axi_aresetn,
 
