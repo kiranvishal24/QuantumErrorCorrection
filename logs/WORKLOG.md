@@ -175,3 +175,20 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Committed and pushed on `phase-4-weighted-graph`.
 - **Problems found & how handled:** None.
 - **Next step:** User runs `tb_uf_core_weighted.v` in Vivado `xsim` and `synth_1` on `uf_top.v` per `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
+
+## 2026-12-15 14:48:53 +0530 — Phase 4 Complete (`xsim` 202/202 Passed + Synthesis Passed)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 4 — Weighted growth and runtime graph loading exit gate
+- **What was done:**
+  - Verified user's Vivado 2024.2 `xsim` output: `Phase 4 Weighted UF Summary: 202 tests, 0 failures` (`46,467,226 ns`), covering directed weighted-vs-plain test, `d=3` Stim circuit-level DEM (100 shots), and runtime AXI4-Lite reload to `d=5` Stim circuit-level DEM (100 shots) without reset or resynthesis.
+  - Verified `synth_1` output for `uf_top` (`vivado/qec_uf_zcu102/qec_uf_zcu102.runs/synth_1/runme.log` and `uf_top_utilization_synth.rpt`): `0` errors (1 harmless incremental-checkpoint fallback warning `[Synth 8-6895]`), `52,419` LUTs (`19.13%`), `48,068` FFs (`8.77%`), `0` latches, `0` BRAM, `0` DSP.
+  - Copied utilization report to `vivado/reports/phase4_synth_util.rpt`.
+- **Files created or changed:**
+  - `vivado/reports/phase4_synth_util.rpt`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - Vivado `xsim` (`tb_uf_core_weighted`): `202 tests, 0 failures`
+  - Vivado `synth_1` (`uf_top`): `0` errors, `52,419` LUTs (`19.13%`), `48,068` FFs (`8.77%`).
+- **Git commit / branch:** Merged `phase-4-weighted-graph` to `main`, tagged `phase-4-complete`.
+- **Problems found & how handled:** None.
+- **Next step:** Tag `phase-5-start`, branch `phase-5-ps-pl-loop`, and implement Phase 5 (AXI-Stream MM2S/S2MM single-shot wrapper, Zynq PS + AXI DMA Vivado block design GUI guide, and PS Ubuntu Python/C control + Stim + PyMatching baseline pipeline).

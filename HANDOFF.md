@@ -1,23 +1,23 @@
 # Handoff
 
-**Last updated:** 2026-12-15 14:34:38 +0530
+**Last updated:** 2026-12-15 14:48:53 +0530
 
 ## Current Phase
-- **Phase 4 (Weighted growth and runtime graph loading)** — In progress on branch `phase-4-weighted-graph`.
+- **Phase 4 Complete** -> Starting **Phase 5 (PS to PL integration and closed loop on the board)** on branch `phase-5-ps-pl-loop`.
 
 ## What Is Finished
-- **Phase 0, Phase 2, Phase 3:** Complete (`phase-0-complete`, `phase-2-complete`, `phase-3-complete`). Phase 1 skipped per `CR-003`.
-- **Phase 4 (`phase-4-weighted-graph`):**
-  - Generated real Stim circuit-level DEM tables and syndrome vectors (`d=3, r=6` and `d=5, r=10`, 100 shots each) via `scripts/dem_to_tables.py` into `tb/vectors/`.
-  - Documented multi-detector decomposition and 6-bit weight quantisation rules in `docs/PHASE4_DEM_DECOMPOSITION.md`.
-  - Implemented pure Verilog AXI4-Lite slave (`rtl/uf_axi_ctrl.v`) and top-level (`rtl/uf_top.v`).
-  - Added baseline 100 MHz clock constraint `vivado/constraints/zcu102_clk.xdc`.
-  - Implemented self-checking pure Verilog `xsim` testbench `tb/tb_uf_core_weighted.v` (202 tests: directed weighted vs plain + `d=3` DEM + runtime reload to `d=5` DEM without resynthesis/reset).
-  - Wrote GUI instructions in `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
+- **Phase 0, Phase 2, Phase 3, Phase 4:** Complete (`phase-0-complete`, `phase-2-complete`, `phase-3-complete`, `phase-4-complete`). Phase 1 skipped per `CR-003`.
+- **Phase 4 Results:**
+  - `tb_uf_core_weighted.v` passed `202 / 202` tests in `xsim` (weighted vs plain + `d=3` Stim DEM + runtime AXI4-Lite reload to `d=5` Stim DEM without resynthesis).
+  - `uf_top` `synth_1` passed with `0` errors (`52,419` LUTs / `19.13%`, `48,068` FFs / `8.77%`).
 
 ## What Is In Progress
-- Waiting for user to run `tb_uf_core_weighted.v` in Vivado 2024.2 `xsim` and run Synthesis on `uf_top.v` per `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
+- Starting Phase 5 (`phase-5-ps-pl-loop`):
+  - PL: AXI4-Stream single-shot wrapper (`rtl/uf_axis_bridge.v` + `rtl/uf_pl_top.v`) connecting AXI DMA MM2S/S2MM to `uf_top`.
+  - Vivado GUI guide for Zynq UltraScale+ MPSoC + AXI DMA Block Design, Implementation, and Bitstream generation.
+  - PS (Ubuntu on ZCU102 ARM): `/dev/mem` / UIO AXI-Lite + DMA driver + Stim sampler + PyMatching baseline + single-shot closed-loop runner.
 
 ## Exact Next Steps
-1. User runs Phase 4 `xsim` + `synth_1` in Vivado 2024.2 GUI and shares results.
-2. Verify Phase 4 exit gate, merge `phase-4-weighted-graph` to `main`, tag `phase-4-complete`, and start Phase 5 (PS–PL integration & closed loop on ZCU102).
+1. Tag `phase-5-start`, branch `phase-5-ps-pl-loop`.
+2. Implement `rtl/uf_axis_bridge.v`, `rtl/uf_pl_top.v`, and `tb/tb_uf_pl_top.v` (pure Verilog, `xsim`-verified).
+3. Implement PS software (`ps/qec_ps_driver.py` / `ps/qec_dma.c`) and `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
