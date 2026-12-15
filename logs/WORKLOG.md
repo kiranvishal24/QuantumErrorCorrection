@@ -51,3 +51,29 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Problems found & how handled:**
   - `sudo` and `/tmp` extraction were restricted in the snap environment; resolved by extracting `gh` directly into `~/.local/bin/gh`.
 - **Next step:** Commit reframed plan on `main`, authenticate GitHub (`gh`), create `kiranvishal24/QuantumErrorCorrection`, push `main`, and start Phase 0.
+
+## 2026-12-15 12:04:26 +0530 — Phase 0 Complete
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 0 — Foundations and literature check
+- **What was done:**
+  - Tagged `phase-0-start` and created branch `phase-0-foundations`.
+  - Installed `stim` 1.16.0, `pymatching` 2.4.0, `numpy` 2.5.5, `matplotlib` 3.11.2 in snap user-local Python 3.14 site-packages.
+  - Wrote and ran `scripts/phase0_stim_pymatching.py` (`d = 3, 5, 7`, `p = 0.002..0.012`, 20,000 shots/point) reproducing the rotated surface-code threshold curve (`p ≈ 0.006–0.007`).
+  - Conducted literature review (Helios, Riverlane LCD, Tan et al., LILLIPUT, `jcedrik/backlog`, ZCU102 QEC works) and verified Section 3.2 positioning statement in `docs/PHASE0_LITERATURE_REVIEW.md`.
+  - Verified XCZU9EG PL resources from DS891/UG1182 (274,080 LUTs, 548,160 FFs, 912 BRAM36 / 32.1 Mb, 2,520 DSP48E2) and wrote `docs/ZU9EG_RESOURCE_ESTIMATE.md`.
+  - All Phase 0 exit-gate criteria passed.
+- **Files created or changed:**
+  - `scripts/phase0_stim_pymatching.py`
+  - `docs/phase0_ler_results.csv`
+  - `docs/phase0_ler_curve.png`
+  - `docs/PHASE0_LITERATURE_REVIEW.md`
+  - `docs/ZU9EG_RESOURCE_ESTIMATE.md`
+  - `docs/PHASE_STATUS.md`
+  - `HANDOFF.md`
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 scripts/phase0_stim_pymatching.py` -> Passed (0 errors). At `p=0.0020`: `d=3` LER `0.00325`, `d=5` LER `0.00090`, `d=7` LER `0.00030`; at `p=0.0100`: `d=3` LER `0.05875`, `d=5` LER `0.08270`, `d=7` LER `0.10705`.
+- **Git commit / branch:** Committed on `phase-0-foundations`, merged to `main`, tagged `phase-0-complete`.
+- **Problems found & how handled:**
+  - `gh auth login` run by the user on the host is isolated from the snap sandbox (`/home/magiclab/.config/gh` and `/home/magiclab/.ssh` are `Permission denied`). Documented the exact `gh repo create` command for the user to run on the host.
+- **Next step:** Begin Phase 2 (Architecture and interface specification) on branch `phase-2-architecture`.
