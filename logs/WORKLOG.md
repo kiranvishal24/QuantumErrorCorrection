@@ -211,3 +211,18 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Committed and pushed on `phase-5-ps-pl-loop`.
 - **Problems found & how handled:** None.
 - **Next step:** User runs `tb_uf_pl_top.v` in `xsim`, builds `qec_bd` Block Design, and generates bitstream per `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
+
+## 2026-12-15 15:03:58 +0530 — Fix AXI4-Stream Result Sampling Race in `tb_uf_pl_top.v`
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — Debug `tb_uf_pl_top.v` `xsim` failure
+- **What was done:**
+  - **Issue:** In `tb/tb_uf_pl_top.v`, `wait (m_axis_tvalid); res_w0 = m_axis_tdata; @(posedge clk);` was level-sensitive and sampled `m_axis_tdata` before the non-blocking assignment (`<=`) in `uf_axis_bridge.v` updated on `posedge clk`, causing all 50 shots to fail with `w0=w1, w2=0, tlast=0`.
+  - **Fix:** Added a synchronous `recv_axis_word` task that waits on `@(posedge clk); while (!m_axis_tvalid) @(posedge clk);` before reading `m_axis_tdata` and `m_axis_tlast`.
+- **Files created or changed:**
+  - `tb/tb_uf_pl_top.v` (commit `9b0a119`)
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `xsim` (`tb_uf_pl_top` before fix): `50 tests, 50 failures`
+- **Git commit / branch:** `9b0a119` on `phase-5-ps-pl-loop`.
+- **Problems found & how handled:** Testbench sampling race fixed; awaiting user re-run in Vivado `xsim`.
+- **Next step:** User re-runs `tb_uf_pl_top.v` in `xsim` and proceeds with `qec_bd` Block Design & Bitstream generation.
