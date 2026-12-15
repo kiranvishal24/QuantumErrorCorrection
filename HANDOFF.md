@@ -1,34 +1,25 @@
 # Handoff
 
-**Last updated:** 2026-12-15 12:09:58 +0530
+**Last updated:** 2026-12-15 14:32:24 +0530
 
 ## Current Phase
-- **Phase 2 Complete** -> Ready to start **Phase 3 (Union-Find core v1 — plain, small distance)** on branch `phase-3-uf-core-v1`.
+- **Phase 3 Complete** -> Starting **Phase 4 (Weighted growth and runtime graph loading)** on branch `phase-4-weighted-graph`.
 
 ## What Is Finished
-- **Pre-Phase 0 & Phase 0:** Repo created and pushed to `https://github.com/kiranvishal24/QuantumErrorCorrection`; Phase 0 literature check, Stim+PyMatching curve (`d = 3, 5, 7`), and ZU9EG resource estimate complete (`phase-0-complete`).
+- **Phase 0:** Literature check, Stim+PyMatching curve (`d=3,5,7`), ZU9EG estimate (`phase-0-complete`).
 - **Phase 1:** Skipped per `CR-003`.
-- **Phase 2 (`phase-2-architecture`):**
-  - Ran `scripts/phase2_dem_sizing.py` on real Stim `rotated_memory_z` DEMs (`d = 3, 5, 7, 11`, `rounds = 2d`).
-  - Froze module boundaries, handshakes, register map, packet formats, table formats, and sequential sweep-based UF FSM in `docs/PHASE2_ARCHITECTURE_SPEC.md`.
-  - Created synchronized shared headers `rtl/qec_uf_defs.vh` and `ps/qec_uf_defs.h`.
-  - Verified BRAM36 budget (`52 / 912` = 5.7% at `d = 11` capacity) in `docs/PHASE2_MEMORY_BUDGET.md`.
-  - Documented `xsim` test plan in `docs/PHASE2_TEST_PLAN.md` and step-by-step paper trace in `docs/PHASE2_PAPER_TRACE.md`.
+- **Phase 2:** Architecture, memory budget, test plan, paper trace, shared headers (`phase-2-complete`).
+- **Phase 3:** Pure Verilog `uf_core.v` + `tb_uf_core_plain.v` passed `2,009 / 2,009` tests in Vivado `xsim`; `synth_1` passed with 0 errors (`51,523` LUTs / `18.80%`, `47,724` FFs / `8.71%`). Merged to `main` and tagged `phase-3-complete`.
 
 ## What Is In Progress
-- None.
+- Setting up Phase 4 (`phase-4-weighted-graph`): weighted growth verification on Stim circuit-level DEMs, runtime graph reload (`d=3` -> `d=5` without resynthesis), and baseline clock constraint `.xdc`.
 
 ## Exact Next Steps
-1. Tag `phase-3-start` on `main` and create branch `phase-3-uf-core-v1`.
-2. Implement the pure SystemVerilog Union-Find core v1 (`rtl/uf_core.sv`) and self-checking `xsim` testbench (`tb/tb_uf_core_plain.sv`) for `d = 3` and `d = 5` code-capacity syndromes.
-3. Provide step-by-step Vivado 2024.2 GUI instructions for you to run `xsim` and synthesis, then verify and log the reports.
-
-## Open Questions Waiting on User
-- None.
+1. Generate circuit-level Stim DEM + syndrome test vectors for `d=3` and `d=5` (`scripts/gen_phase4_vectors.py`).
+2. Add `tb/tb_uf_core_weighted.v` (pure Verilog) testing weighted mode (`cfg_mode = 1`) and runtime graph reload (`d=3` -> `d=5`) in Vivado `xsim`.
+3. Add `vivado/constraints/zcu102_clk.xdc` (100 MHz baseline clock) and run `xsim` + `synth_1` in Vivado GUI.
 
 ## Environment Details
-- **Host OS:** Linux Ubuntu (same machine runs software tools and Vivado 2024.2).
-- **Board:** Xilinx ZCU102 (Zynq UltraScale+ ZU9EG); Vivado board files installed.
-- **FPGA Tools:** Vivado 2024.2 (GUI only — **no Tcl scripts or batch flows**), Vitis 2024.2 installed.
-- **Simulator:** Vivado `xsim`.
-- **GitHub:** `https://github.com/kiranvishal24/QuantumErrorCorrection` (authenticated via `gh`).
+- **Vivado Project:** `/home/magiclab/kiran/qec/QuantumErrorCorrection/vivado/qec_uf_zcu102/qec_uf_zcu102.xpr` (Board: ZCU102 `xczu9eg-ffvb1156-2-e`).
+- **Verilog Rule (`DEC-007`):** Pure Verilog (`.v`/`.vh`) only, no SystemVerilog.
+- **No-Tcl Rule (`DEC-001`):** Vivado GUI only.
