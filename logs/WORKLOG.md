@@ -98,3 +98,22 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Committed on `phase-2-architecture`, merged to `main`, tagged `phase-2-complete`, pushed to `origin`.
 - **Problems found & how handled:** None.
 - **Next step:** Tag `phase-3-start`, branch `phase-3-uf-core-v1`, implement `rtl/uf_core.sv` and `tb/tb_uf_core_plain.sv`, and provide Vivado 2024.2 GUI instructions for `xsim` and synthesis.
+
+## 2026-12-15 12:11:51 +0530 — Phase 3 RTL, Testbench & Vivado GUI Guide Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 3 — Union-Find core v1 (plain, small distance)
+- **What was done:**
+  - Tagged `phase-3-start` and created branch `phase-3-uf-core-v1`.
+  - Implemented `rtl/uf_core.sv` (sequential sweep-based Union-Find with path halving, union by size, boundary handling, and BFS spanning-forest peeling).
+  - Implemented `tb/tb_uf_core_plain.sv` (self-checking `xsim` testbench with directed cases + 1,000 random `d=3` and 1,000 random `d=5` tests).
+  - Wrote step-by-step Vivado 2024.2 GUI instructions in `vivado/PHASE3_GUI_INSTRUCTIONS.md` (no Tcl).
+- **Files created or changed:**
+  - `rtl/uf_core.sv`
+  - `tb/tb_uf_core_plain.sv`
+  - `vivado/PHASE3_GUI_INSTRUCTIONS.md`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `git tag -a phase-3-start` and `git checkout -b phase-3-uf-core-v1`
+- **Git commit / branch:** Committed and pushed on `phase-3-uf-core-v1`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `xsim` simulation and Synthesis in Vivado 2024.2 GUI per `vivado/PHASE3_GUI_INSTRUCTIONS.md` and reports results.
