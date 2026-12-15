@@ -34,3 +34,8 @@ All project design and process decisions are recorded here with timestamps and a
 - **Date:** 2026-12-15 11:23:37 +0530
 - **Choice made:** No need to pause for user approval at the end of every phase when following the baseline plan; however, any proposed change to the baseline plan must be logged in `logs/CHANGE_REQUESTS.md` and approved by the user before implementation.
 - **Approved by:** User (2026-12-15).
+
+## DEC-006 — Remove Software Golden Model Across Project
+- **Date:** 2026-12-15 11:30:44 +0530
+- **Choice made:** Remove Phase 1 (software golden model) and all golden-model co-simulation gates; verify RTL directly in Vivado `xsim` with self-checking SystemVerilog testbenches, using Stim for test vectors and PyMatching as the PS-side statistical baseline in Phases 5–9.
+- **Approved by:** User (2026-12-15 11:28:15 +0530).

@@ -3,7 +3,7 @@
 | Phase | Name | Status | Gate Passed Date | Evidence |
 |---|---|---|---|---|
 | 0 | Foundations and literature check | Not started | — | — |
-| 1 | Software reference (golden) model | Pending clarification | — | User requested omitting golden model and `/model`; awaiting CR-003 resolution |
+| 1 | Software reference (golden) model | Skipped (CR-003) | 2026-12-15 11:28:30 +0530 | Removed per CR-003; see `docs/REFRAMED_PLAN.md` |
 | 2 | Architecture and interface specification | Not started | — | — |
 | 3 | Union-Find core v1 (plain, small distance) | Not started | — | — |
 | 4 | Weighted growth and runtime graph loading | Not started | — | — |

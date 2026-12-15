@@ -29,3 +29,25 @@ Append-only chronological log of all project work. Every timestamp is taken from
   - `gh` CLI is not installed and `~/.ssh` is not accessible from the agent sandbox; will ask user how they want to authenticate/push to `kiranvishal24/QuantumErrorCorrection`.
   - User requested omitting `/model`, `/hls`, `/data` and the golden model; logged as CR-002 and CR-003 in `logs/CHANGE_REQUESTS.md` to confirm impact on Phase 1 and Phases 3–7 verification gates.
 - **Next step:** Commit scaffold locally, await user's GitHub login/push method and CR-003 confirmation, then push scaffold to GitHub and begin Phase 0.
+
+## 2026-12-15 11:30:44 +0530 — Plan Reframed (CR-003) & gh CLI Installed
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Pre-Phase 0 — Plan reframing and tooling setup
+- **What was done:**
+  - Installed GitHub CLI `gh` v2.107.0 to `~/.local/bin/gh` (no `sudo` in sandbox, so installed in user-local bin).
+  - Reframed the project plan in `docs/REFRAMED_PLAN.md` to remove the software golden model across all phases per CR-003.
+  - Updated `logs/CHANGE_REQUESTS.md`, `logs/DECISIONS.md`, `docs/PHASE_STATUS.md`, and `HANDOFF.md`.
+- **Files created or changed:**
+  - `docs/REFRAMED_PLAN.md`
+  - `logs/CHANGE_REQUESTS.md`
+  - `logs/DECISIONS.md`
+  - `docs/PHASE_STATUS.md`
+  - `HANDOFF.md`
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `~/.local/bin/gh --version` -> `gh version 2.107.0 (2026-12-10)`
+  - `sudo -n true` -> `Permission denied` (expected in snap confinement)
+- **Git commit / branch:** Pending commit on `main`.
+- **Problems found & how handled:**
+  - `sudo` and `/tmp` extraction were restricted in the snap environment; resolved by extracting `gh` directly into `~/.local/bin/gh`.
+- **Next step:** Commit reframed plan on `main`, authenticate GitHub (`gh`), create `kiranvishal24/QuantumErrorCorrection`, push `main`, and start Phase 0.
