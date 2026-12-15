@@ -154,3 +154,41 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Problems found & how handled:**
   - `synth_1` did not have a clock `.xdc` constraint yet; will add a baseline clock constraint `.xdc` in Phase 4.
 - **Next step:** Tag `phase-4-start`, branch `phase-4-weighted-graph`, and implement Phase 4 (weighted growth, runtime graph reload testbench with real Stim circuit-level DEMs, and clock `.xdc`).
+
+## 2026-12-15 14:34:38 +0530 — Phase 4 RTL, Circuit-Level DEM Vectors, Testbench & Constraints Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 4 — Weighted growth and runtime graph loading
+- **What was done:**
+  - Tagged `phase-4-start` and created branch `phase-4-weighted-graph`.
+  - Wrote and ran `scripts/dem_to_tables.py` to generate real Stim circuit-level DEM tables and 100-shot syndrome vectors for `d=3` (48 nodes, 174 edges, 300 adj) and `d=5` (240 nodes, 1062 edges, 1992 adj) in `tb/vectors/`.
+  - Documented decomposition and 6-bit integer quantisation in `docs/PHASE4_DEM_DECOMPOSITION.md`.
+  - Implemented pure Verilog `rtl/uf_axi_ctrl.v` (AXI4-Lite register map & runtime table loader) and `rtl/uf_top.v`.
+  - Added 100 MHz baseline constraint `vivado/constraints/zcu102_clk.xdc`.
+  - Implemented `tb/tb_uf_core_weighted.v` (202 tests including runtime `d=3` -> `d=5` reload without resynthesis) and `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
+- **Files created or changed:**
+  - `scripts/dem_to_tables.py`, `docs/PHASE4_DEM_DECOMPOSITION.md`
+  - `rtl/uf_axi_ctrl.v`, `rtl/uf_top.v`, `vivado/constraints/zcu102_clk.xdc`
+  - `tb/tb_uf_core_weighted.v`, `tb/vectors/*.hex`
+  - `vivado/PHASE4_GUI_INSTRUCTIONS.md`, `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 scripts/dem_to_tables.py` -> `[d3_r6] nodes=48, edges=174, adj=300, shots=100`; `[d5_r10] nodes=240, edges=1062, adj=1992, shots=100`
+- **Git commit / branch:** Committed and pushed on `phase-4-weighted-graph`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_uf_core_weighted.v` in Vivado `xsim` and `synth_1` on `uf_top.v` per `vivado/PHASE4_GUI_INSTRUCTIONS.md`.
+
+## 2026-12-15 14:48:53 +0530 — Phase 4 Complete (`xsim` 202/202 Passed + Synthesis Passed)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 4 — Weighted growth and runtime graph loading exit gate
+- **What was done:**
+  - Verified user's Vivado 2024.2 `xsim` output: `Phase 4 Weighted UF Summary: 202 tests, 0 failures` (`46,467,226 ns`), covering directed weighted-vs-plain test, `d=3` Stim circuit-level DEM (100 shots), and runtime AXI4-Lite reload to `d=5` Stim circuit-level DEM (100 shots) without reset or resynthesis.
+  - Verified `synth_1` output for `uf_top` (`vivado/qec_uf_zcu102/qec_uf_zcu102.runs/synth_1/runme.log` and `uf_top_utilization_synth.rpt`): `0` errors (1 harmless incremental-checkpoint fallback warning `[Synth 8-6895]`), `52,419` LUTs (`19.13%`), `48,068` FFs (`8.77%`), `0` latches, `0` BRAM, `0` DSP.
+  - Copied utilization report to `vivado/reports/phase4_synth_util.rpt`.
+- **Files created or changed:**
+  - `vivado/reports/phase4_synth_util.rpt`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - Vivado `xsim` (`tb_uf_core_weighted`): `202 tests, 0 failures`
+  - Vivado `synth_1` (`uf_top`): `0` errors, `52,419` LUTs (`19.13%`), `48,068` FFs (`8.77%`).
+- **Git commit / branch:** Merged `phase-4-weighted-graph` to `main`, tagged `phase-4-complete`.
+- **Problems found & how handled:** None.
+- **Next step:** Tag `phase-5-start`, branch `phase-5-ps-pl-loop`, and implement Phase 5 (AXI-Stream MM2S/S2MM single-shot wrapper, Zynq PS + AXI DMA Vivado block design GUI guide, and PS Ubuntu Python/C control + Stim + PyMatching baseline pipeline).
