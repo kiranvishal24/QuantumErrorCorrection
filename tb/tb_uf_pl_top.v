@@ -121,8 +121,20 @@ module tb_uf_pl_top;
         end
     endtask
 
+    task recv_axis_word;
+        output [31:0] word;
+        output        last;
+        begin
+            @(posedge clk);
+            while (!m_axis_tvalid) @(posedge clk);
+            word = m_axis_tdata;
+            last = m_axis_tlast;
+        end
+    endtask
+
     integer i, s;
     reg [31:0] res_w0, res_w1, res_w2, res_w3;
+    reg        res_last0, res_last1, res_last2, res_last3;
 
     initial begin
         $readmemh("/home/magiclab/kiran/qec/QuantumErrorCorrection/tb/vectors/d3_r6_nodes.hex", d3_nodes);
@@ -159,16 +171,15 @@ module tb_uf_pl_top;
             send_axis_word(d3_syn[s][63:32], 1'b1);
 
             // Receive 4-word result packet
-            wait (m_axis_tvalid); res_w0 = m_axis_tdata; @(posedge clk);
-            wait (m_axis_tvalid); res_w1 = m_axis_tdata; @(posedge clk);
-            wait (m_axis_tvalid); res_w2 = m_axis_tdata; @(posedge clk);
-            wait (m_axis_tvalid); res_w3 = m_axis_tdata;
-            if (res_w0[15:0] !== s[15:0] || !m_axis_tlast || res_w2 == 32'd0) begin
+            recv_axis_word(res_w0, res_last0);
+            recv_axis_word(res_w1, res_last1);
+            recv_axis_word(res_w2, res_last2);
+            recv_axis_word(res_w3, res_last3);
+            if (res_w0[15:0] !== s[15:0] || !res_last3 || res_w2 == 32'd0) begin
                 $display("FAIL [shot %0d]: w0=%h w1=%h w2=%0d tlast=%b",
-                         s, res_w0, res_w1, res_w2, m_axis_tlast);
+                         s, res_w0, res_w1, res_w2, res_last3);
                 total_fails = total_fails + 1;
             end
-            @(posedge clk);
         end
 
         $display("==================================================");
