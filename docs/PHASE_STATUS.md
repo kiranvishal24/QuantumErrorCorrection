@@ -2,7 +2,7 @@
 
 | Phase | Name | Status | Gate Passed Date | Evidence |
 |---|---|---|---|---|
-| 0 | Foundations and literature check | Not started | — | — |
+| 0 | Foundations and literature check | Passed | 2026-12-15 12:04:26 +0530 | `scripts/phase0_stim_pymatching.py`, `docs/phase0_ler_curve.png`, `docs/PHASE0_LITERATURE_REVIEW.md`, `docs/ZU9EG_RESOURCE_ESTIMATE.md` |
 | 1 | Software reference (golden) model | Skipped (CR-003) | 2026-12-15 11:28:30 +0530 | Removed per CR-003; see `docs/REFRAMED_PLAN.md` |
 | 2 | Architecture and interface specification | Not started | — | — |
 | 3 | Union-Find core v1 (plain, small distance) | Not started | — | — |
