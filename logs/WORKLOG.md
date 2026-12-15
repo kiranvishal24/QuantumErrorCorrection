@@ -134,3 +134,23 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Committed and pushed on `phase-3-uf-core-v1`.
 - **Problems found & how handled:** None.
 - **Next step:** User runs `tb_uf_core_plain.v` in Vivado `xsim` and Synthesis on `uf_core.v`.
+
+## 2026-12-15 14:32:24 +0530 — Phase 3 Complete (`xsim` 2009/2009 Passed + Synthesis Passed)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 3 — Union-Find core v1 exit gate
+- **What was done:**
+  - Verified user's Vivado 2024.2 `xsim` simulation output: `Phase 3 Plain UF Summary: 2009 tests, 0 failures` (`4360766 ns`).
+  - Verified Vivado `synth_1` output (`vivado/qec_uf_zcu102/qec_uf_zcu102.runs/synth_1/runme.log` and `uf_core_utilization_synth.rpt`): `0` errors, `0` critical warnings.
+  - Copied utilization report to `vivado/reports/phase3_synth_util.rpt`.
+  - Noted for Phase 4/8: Vivado inferred LUTRAM/FFs (51,523 LUTs = 18.80%, 47,724 FFs = 8.71%, 0 BRAM) because `uf_core.v` used combinational reads on internal arrays; will convert large arrays to synchronous BRAM inference when scaling up.
+- **Files created or changed:**
+  - `vivado/reports/phase3_synth_util.rpt`
+  - `docs/PHASE_STATUS.md`
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - Vivado `xsim` (`tb_uf_core_plain`): `2009 tests, 0 failures`
+  - Vivado `synth_1` (`uf_core`): 0 errors, 51,523 LUTs (18.80%), 47,724 FFs (8.71%), 0 BRAM, 0 DSP.
+- **Git commit / branch:** Merged `phase-3-uf-core-v1` to `main`, tagged `phase-3-complete`.
+- **Problems found & how handled:**
+  - `synth_1` did not have a clock `.xdc` constraint yet; will add a baseline clock constraint `.xdc` in Phase 4.
+- **Next step:** Tag `phase-4-start`, branch `phase-4-weighted-graph`, and implement Phase 4 (weighted growth, runtime graph reload testbench with real Stim circuit-level DEMs, and clock `.xdc`).
