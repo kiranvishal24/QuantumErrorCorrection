@@ -1,0 +1,36 @@
+# Design Decisions
+
+All project design and process decisions are recorded here with timestamps and approval.
+
+---
+
+## DEC-001 — Vivado GUI Only (No Tcl Scripts or Batch Flows)
+- **Date:** 2026-12-15 11:23:37 +0530
+- **Options considered:**
+  1. Tcl block-design and batch build scripts (as described in Section 18.2 of the technical document).
+  2. Vivado 2024.2 GUI only, with step-by-step GUI instructions documented in the repo and executed by the user.
+- **Choice made:** Option 2 — Vivado 2024.2 GUI only. No `.tcl` files or Tcl console/batch scripts will be created.
+- **Approved by:** User (initial project instructions).
+
+## DEC-002 — Repository Hosting, Visibility, License, and Local Path
+- **Date:** 2026-12-15 11:23:37 +0530
+- **Choice made:** Public GitHub repository `kiranvishal24/QuantumErrorCorrection`, no license file, local clone at `/home/magiclab/kiran/qec/QuantumErrorCorrection`.
+- **Approved by:** User (2026-12-15).
+
+## DEC-003 — Bitstreams Under Version Control
+- **Date:** 2026-12-15 11:23:37 +0530
+- **Options considered:**
+  1. Exclude `.bit`/`.bin` from git and store as release assets.
+  2. Commit bitstreams directly in the git repository.
+- **Choice made:** Option 2 — Commit bitstreams to git so they are always accessible in version control.
+- **Approved by:** User (2026-12-15).
+
+## DEC-004 — Pure RTL, Vivado xsim Only, No HLS/Vitis IP Initially
+- **Date:** 2026-12-15 11:23:37 +0530
+- **Choice made:** Pure Verilog/SystemVerilog RTL in `rtl/`, simulated in Vivado `xsim`. Do not use HLS or Vitis IP packaging at the beginning. Omit `/model`, `/hls`, and `/data` from the repository scaffold.
+- **Approved by:** User (2026-12-15).
+
+## DEC-005 — Phase Gate Approval Policy
+- **Date:** 2026-12-15 11:23:37 +0530
+- **Choice made:** No need to pause for user approval at the end of every phase when following the baseline plan; however, any proposed change to the baseline plan must be logged in `logs/CHANGE_REQUESTS.md` and approved by the user before implementation.
+- **Approved by:** User (2026-12-15).

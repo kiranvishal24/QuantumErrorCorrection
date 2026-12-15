@@ -1,0 +1,32 @@
+# Vivado generated outputs (keep .srcs, .xdc, .bd, .xci, .xsa, and bitstreams per project decision)
+*.jou
+*.log
+*.str
+*.dmp
+.Xil/
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.gen/
+*.tmp/
+vivado_pid*.debug
+
+# Vitis / build outputs
+build/
+*.o
+*.elf
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~
