@@ -7,7 +7,7 @@
 | 2 | Architecture and interface specification | Passed | 2026-12-15 12:09:58 +0530 | `docs/PHASE2_ARCHITECTURE_SPEC.md`, `docs/PHASE2_MEMORY_BUDGET.md`, `docs/PHASE2_PAPER_TRACE.md`, `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h` |
 | 3 | Union-Find core v1 (plain, small distance) | Passed | 2026-12-15 14:32:24 +0530 | `xsim`: `2009 tests, 0 failures` (`tb/tb_uf_core_plain.v`); `synth_1`: 0 errors, 51,523 LUTs (18.80%), 47,724 FFs (8.71%) (`vivado/reports/phase3_synth_util.rpt`) |
 | 4 | Weighted growth and runtime graph loading | Passed | 2026-12-15 14:48:53 +0530 | `xsim`: `202 tests, 0 failures` (`tb/tb_uf_core_weighted.v`, `d=3` + runtime reload `d=5` Stim DEMs); `synth_1`: 0 errors, 52,419 LUTs (19.13%), 48,068 FFs (8.77%) (`vivado/reports/phase4_synth_util.rpt`) |
-| 5 | PS to PL integration and closed loop on the board | Not started | — | — |
+| 5 | PS to PL integration and closed loop on the board | In progress | — | `rtl/uf_axis_bridge.v`, `rtl/uf_pl_top.v`, `tb/tb_uf_pl_top.v`, `ps/qec_ps_runner.py`, `vivado/PHASE5_GUI_INSTRUCTIONS.md`; awaiting Vivado `xsim` + BD + bitstream |
 | 6 | Sliding-window streaming, round injector and backlog instrumentation | Not started | — | — |
 | 7 | Correlated second pass | Not started | — | — |
 | 8 | Scale-up and optimisation | Not started | — | — |

@@ -192,3 +192,22 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Merged `phase-4-weighted-graph` to `main`, tagged `phase-4-complete`.
 - **Problems found & how handled:** None.
 - **Next step:** Tag `phase-5-start`, branch `phase-5-ps-pl-loop`, and implement Phase 5 (AXI-Stream MM2S/S2MM single-shot wrapper, Zynq PS + AXI DMA Vivado block design GUI guide, and PS Ubuntu Python/C control + Stim + PyMatching baseline pipeline).
+
+## 2026-12-15 14:52:30 +0530 — Phase 5 AXI-Stream Bridge, PL Top, PS Runner & BD Guide Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 5 — PS to PL integration and closed loop on ZCU102
+- **What was done:**
+  - Implemented pure Verilog `rtl/uf_axis_bridge.v` (32-bit AXI4-Stream MM2S syndrome unpacker + S2MM 4-word result packet emitter) and `rtl/uf_pl_top.v`.
+  - Implemented pure Verilog `tb/tb_uf_pl_top.v` (50 `d=3` Stim shots via AXI4-Lite + AXI4-Stream).
+  - Implemented `ps/qec_ps_runner.py` (Stim, DEM table loader, AXI DMA simple mode, PyMatching baseline) and verified `--dry-run`.
+  - Wrote Vivado 2024.2 GUI Block Design + Bitstream instructions in `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
+  - Added `*.dcp` to `.gitignore`.
+- **Files created or changed:**
+  - `rtl/uf_axis_bridge.v`, `rtl/uf_pl_top.v`, `tb/tb_uf_pl_top.v`
+  - `ps/qec_ps_runner.py`, `vivado/PHASE5_GUI_INSTRUCTIONS.md`
+  - `.gitignore`, `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 ps/qec_ps_runner.py --dry-run --distance 3 --rounds 6 --shots 1000` -> `PyMatching baseline: 25/1000 errors (LER = 0.02500)`
+- **Git commit / branch:** Committed and pushed on `phase-5-ps-pl-loop`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_uf_pl_top.v` in `xsim`, builds `qec_bd` Block Design, and generates bitstream per `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
