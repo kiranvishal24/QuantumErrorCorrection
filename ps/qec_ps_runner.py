@@ -29,6 +29,9 @@ REG_MODE            = 0x020
 REG_GRAPH_LOAD_ADDR = 0x028
 REG_GRAPH_LOAD_DATA0= 0x02C
 REG_GRAPH_LOAD_DATA1= 0x030
+REG_DEFECT_ADDR     = 0x034
+REG_DEFECT_DATA     = 0x038
+REG_CNT_DECODE_CYCLES = 0x040
 REG_CNT_WIN_COUNT   = 0x050
 REG_LAST_RESULT     = 0x060
 
@@ -119,6 +122,7 @@ def main():
     ap.add_argument("--ctrl-base", type=lambda x: int(x, 0), default=0xA0010000)
     ap.add_argument("--dma-base", type=lambda x: int(x, 0), default=0xA0000000)
     ap.add_argument("--buf-phys", type=lambda x: int(x, 0), default=0x30000000)
+    ap.add_argument("--axi-lite", action="store_true", help="Use AXI4-Lite defect loading (bypasses /dev/mem RAM mmap)")
     ap.add_argument("--dry-run", action="store_true", help="Run Stim + PyMatching only (no /dev/mem)")
     args = ap.parse_args()
 
@@ -148,8 +152,16 @@ def main():
         return
 
     ctrl = MmapReg(args.ctrl_base)
-    dma = MmapReg(args.dma_base)
-    buf = MmapReg(args.buf_phys, size=0x10000)
+    use_axi_lite = args.axi_lite
+    dma = None
+    buf = None
+    if not use_axi_lite:
+        try:
+            dma = MmapReg(args.dma_base)
+            buf = MmapReg(args.buf_phys, size=0x10000)
+        except PermissionError:
+            print("Note: /dev/mem RAM mmap blocked by CONFIG_STRICT_DEVMEM; falling back to AXI4-Lite mode.")
+            use_axi_lite = True
 
     ctrl.write32(REG_MODE, args.mode)
     ctrl.write32(REG_DISTANCE, args.distance)
@@ -169,51 +181,66 @@ def main():
         ctrl.write32(REG_GRAPH_LOAD_DATA0, w)
         ctrl.write32(REG_GRAPH_LOAD_DATA1, 0)
 
-    # Reset & enable AXI DMA
-    dma.write32(DMA_MM2S_DMACR, 0x04)
-    dma.write32(DMA_S2MM_DMACR, 0x04)
-    dma.write32(DMA_MM2S_DMACR, 0x01)
-    dma.write32(DMA_S2MM_DMACR, 0x01)
-
-    payload_words = (num_nodes + 31) // 32
-    tx_off = 0x0000
-    rx_off = 0x1000
     hw_errs = 0
     cycles_list = []
-
     t0 = time.time()
-    for s in range(args.shots):
-        hdr = ((payload_words & 0x7F) << 25) | (1 << 24) | (s & 0xFFFF)
-        buf.write32(tx_off, hdr)
-        for w_idx in range(payload_words):
-            word = 0
-            for b in range(32):
-                nid = w_idx * 32 + b
-                if nid < num_nodes and syndromes[s, nid]:
-                    word |= (1 << b)
-            buf.write32(tx_off + 4 * (1 + w_idx), word)
 
-        dma.write32(DMA_S2MM_DA, args.buf_phys + rx_off)
-        dma.write32(DMA_S2MM_LENGTH, 16)
-        dma.write32(DMA_MM2S_SA, args.buf_phys + tx_off)
-        dma.write32(DMA_MM2S_LENGTH, 4 * (1 + payload_words))
+    if use_axi_lite:
+        for s in range(args.shots):
+            for nid in range(num_nodes):
+                ctrl.write32(REG_DEFECT_ADDR, nid)
+                ctrl.write32(REG_DEFECT_DATA, 1 if syndromes[s, nid] else 0)
+            ctrl.write32(REG_CTRL, 0x1)
+            while (ctrl.read32(REG_STATUS) & 0x2) == 0:
+                pass
+            pred_obs = ctrl.read32(REG_LAST_RESULT) & 1
+            cycles_list.append(ctrl.read32(REG_CNT_DECODE_CYCLES))
+            if pred_obs != int(actual_obs[s, 0]):
+                hw_errs += 1
+    else:
+        # Reset & enable AXI DMA
+        dma.write32(DMA_MM2S_DMACR, 0x04)
+        dma.write32(DMA_S2MM_DMACR, 0x04)
+        dma.write32(DMA_MM2S_DMACR, 0x01)
+        dma.write32(DMA_S2MM_DMACR, 0x01)
 
-        while (dma.read32(DMA_S2MM_DMASR) & 0x02) == 0:
-            pass
+        payload_words = (num_nodes + 31) // 32
+        tx_off = 0x0000
+        rx_off = 0x1000
+        for s in range(args.shots):
+            hdr = ((payload_words & 0x7F) << 25) | (1 << 24) | (s & 0xFFFF)
+            buf.write32(tx_off, hdr)
+            for w_idx in range(payload_words):
+                word = 0
+                for b in range(32):
+                    nid = w_idx * 32 + b
+                    if nid < num_nodes and syndromes[s, nid]:
+                        word |= (1 << b)
+                buf.write32(tx_off + 4 * (1 + w_idx), word)
 
-        res_w1 = buf.read32(rx_off + 4)
-        res_w2 = buf.read32(rx_off + 8)
-        pred_obs = res_w1 & 1
-        cycles_list.append(res_w2)
-        if pred_obs != int(actual_obs[s, 0]):
-            hw_errs += 1
+            dma.write32(DMA_S2MM_DA, args.buf_phys + rx_off)
+            dma.write32(DMA_S2MM_LENGTH, 16)
+            dma.write32(DMA_MM2S_SA, args.buf_phys + tx_off)
+            dma.write32(DMA_MM2S_LENGTH, 4 * (1 + payload_words))
+
+            while (dma.read32(DMA_S2MM_DMASR) & 0x02) == 0:
+                pass
+
+            res_w1 = buf.read32(rx_off + 4)
+            res_w2 = buf.read32(rx_off + 8)
+            pred_obs = res_w1 & 1
+            cycles_list.append(res_w2)
+            if pred_obs != int(actual_obs[s, 0]):
+                hw_errs += 1
 
     dt = time.time() - t0
     print(f"Hardware ZCU102 UF:  {hw_errs}/{args.shots} errors (LER = {hw_errs/args.shots:.5f}) in {dt:.2f}s")
     print(f"Decode cycles: mean={np.mean(cycles_list):.1f}, max={np.max(cycles_list)}")
 
-    buf.close()
-    dma.close()
+    if buf is not None:
+        buf.close()
+    if dma is not None:
+        dma.close()
     ctrl.close()
 
 

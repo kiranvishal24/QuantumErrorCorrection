@@ -72,6 +72,9 @@ module uf_pl_top #(
     wire              defect_wr_en;
     wire [NODE_W-1:0] defect_wr_addr;
     wire              defect_wr_data;
+    wire              axi_defect_we;
+    wire [NODE_W-1:0] axi_defect_addr;
+    wire              axi_defect_data;
 
     wire              core_busy;
     wire              core_done;
@@ -119,6 +122,9 @@ module uf_pl_top #(
         .tbl_sel          (tbl_sel),
         .tbl_addr         (tbl_addr),
         .tbl_wdata        (tbl_wdata),
+        .axi_defect_we    (axi_defect_we),
+        .axi_defect_addr  (axi_defect_addr),
+        .axi_defect_data  (axi_defect_data),
         .core_busy        (core_busy),
         .core_done        (core_done),
         .core_pred_obs    (core_pred_obs),
@@ -168,9 +174,9 @@ module uf_pl_top #(
         .tbl_sel       (tbl_sel),
         .tbl_addr      (tbl_addr),
         .tbl_wdata     (tbl_wdata),
-        .defect_wr_en  (defect_wr_en),
-        .defect_wr_addr(defect_wr_addr),
-        .defect_wr_data(defect_wr_data),
+        .defect_wr_en  (defect_wr_en | axi_defect_we),
+        .defect_wr_addr(axi_defect_we ? axi_defect_addr : defect_wr_addr),
+        .defect_wr_data(axi_defect_we ? axi_defect_data : defect_wr_data),
         .start         (ctrl_start | bridge_start),
         .busy          (core_busy),
         .done          (core_done),

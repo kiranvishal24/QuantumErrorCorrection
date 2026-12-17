@@ -44,6 +44,8 @@
 `define REG_GRAPH_LOAD_ADDR    12'h028  // [1:0] table_sel (0=node,1=edge,2=adj), [19:2] index
 `define REG_GRAPH_LOAD_DATA0   12'h02C  // [31:0] lower 32 bits of table entry
 `define REG_GRAPH_LOAD_DATA1   12'h030  // [31:0] upper 32 bits of table entry (triggers write)
+`define REG_DEFECT_ADDR        12'h034  // [11:0] defect node index
+`define REG_DEFECT_DATA        12'h038  // [0] defect bit (triggers write)
 
 // Performance Counters (Read-Only)
 `define REG_CNT_DECODE_CYCLES  12'h040  // Last window decode cycles

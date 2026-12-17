@@ -61,6 +61,9 @@ module uf_top #(
     wire [1:0]        tbl_sel;
     wire [ADJ_W-1:0]  tbl_addr;
     wire [63:0]       tbl_wdata;
+    wire              axi_defect_we;
+    wire [NODE_W-1:0] axi_defect_addr;
+    wire              axi_defect_data;
 
     wire              core_busy;
     wire              core_done;
@@ -108,6 +111,9 @@ module uf_top #(
         .tbl_sel          (tbl_sel),
         .tbl_addr         (tbl_addr),
         .tbl_wdata        (tbl_wdata),
+        .axi_defect_we    (axi_defect_we),
+        .axi_defect_addr  (axi_defect_addr),
+        .axi_defect_data  (axi_defect_data),
         .core_busy        (core_busy),
         .core_done        (core_done),
         .core_pred_obs    (core_pred_obs),
