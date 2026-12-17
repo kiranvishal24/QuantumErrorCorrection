@@ -242,3 +242,20 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** `phase-5-ps-pl-loop`
 - **Problems found & how handled:** `0x30000000` blocked by `CONFIG_STRICT_DEVMEM`; use `--buf-phys 0x60000000` inside `58800000-787fffff`.
 - **Next step:** Run `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --buf-phys 0x60000000` on ZCU102.
+
+## 2026-12-17 11:44:57 +0530 — Add AXI4-Lite Defect-Load Fallback (`REG_DEFECT_ADDR` / `REG_DEFECT_DATA`)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — Resolve `CONFIG_STRICT_DEVMEM=y` `/dev/mem` RAM `mmap` block
+- **What was done:**
+  - Confirmed `0x60000000` inside `58800000-787fffff` is also blocked by `CONFIG_STRICT_DEVMEM=y` on ZCU102 Ubuntu.
+  - Added `REG_DEFECT_ADDR` (`0x034`) and `REG_DEFECT_DATA` (`0x038`) to `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h`, `rtl/uf_axi_ctrl.v`, `rtl/uf_top.v`, and `rtl/uf_pl_top.v`.
+  - Updated `ps/qec_ps_runner.py` with `--axi-lite` mode (and automatic fallback on `PermissionError`).
+  - Logged `DEC-008` in `logs/DECISIONS.md`.
+- **Files created or changed:**
+  - `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h`, `rtl/uf_axi_ctrl.v`, `rtl/uf_top.v`, `rtl/uf_pl_top.v`, `ps/qec_ps_runner.py` (`1a15bc8`)
+  - `logs/DECISIONS.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `sudo python3 ~/qec/qec_ps_runner.py ... --buf-phys 0x60000000` -> `PermissionError: [Errno 1] Operation not permitted`
+- **Git commit / branch:** `1a15bc8` on `phase-5-ps-pl-loop`.
+- **Problems found & how handled:** `CONFIG_STRICT_DEVMEM=y` blocks `/dev/mem` RAM `mmap`; bypassed via AXI4-Lite defect registers on `0xA0010000`.
+- **Next step:** User refreshes `uf_pl_top_0` in `qec_bd`, regenerates bitstream, and runs `qec_ps_runner.py --axi-lite` on ZCU102.

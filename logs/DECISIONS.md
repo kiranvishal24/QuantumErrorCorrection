@@ -44,3 +44,8 @@ All project design and process decisions are recorded here with timestamps and a
 - **Date:** 2026-12-15 14:07:34 +0530
 - **Choice made:** All RTL and testbench sources across the entire project must be pure Verilog-2001 (`.v` / `.vh`), not SystemVerilog (`.sv`).
 - **Approved by:** User (2026-12-15 14:07:22 +0530).
+
+## DEC-008 — AXI4-Lite Defect-Load Fallback for `CONFIG_STRICT_DEVMEM=y`
+- **Date:** 2026-12-17 11:44:57 +0530
+- **Choice made:** Add `REG_DEFECT_ADDR` (`0x034`) and `REG_DEFECT_DATA` (`0x038`) to `uf_axi_ctrl.v` and `uf_pl_top.v` so Phase 5 single-shot closed-loop runs work over `0xA0010000` without requiring `/dev/mem` RAM `mmap`.
+- **Approved by:** Phase 5 operational requirement on ZCU102 Ubuntu (`CONFIG_STRICT_DEVMEM=y`).
