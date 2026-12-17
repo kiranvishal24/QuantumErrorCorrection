@@ -226,3 +226,19 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** `9b0a119` on `phase-5-ps-pl-loop`.
 - **Problems found & how handled:** Testbench sampling race fixed; awaiting user re-run in Vivado `xsim`.
 - **Next step:** User re-runs `tb_uf_pl_top.v` in `xsim` and proceeds with `qec_bd` Block Design & Bitstream generation.
+
+## 2026-12-17 11:39:21 +0530 — ZCU102 Board Setup & `/dev/mem` Reserved DMA Buffer
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — ZCU102 Ubuntu PS setup and `/dev/mem` DMA buffer address
+- **What was done:**
+  - Verified `tb_uf_pl_top.v` in `xsim` (`50 tests, 0 failures`, `2,370,035 ns`).
+  - Built `qec_bd` Block Design (`Zynq UltraScale+ MPSoC` + `AXI DMA` Simple Mode + `uf_pl_top_0`), fixed `FREQ_HZ 99990005` / `ASSOCIATED_BUSIF` in `rtl/uf_pl_top.v` (`0941462`), and generated bitstream `vivado/bitstreams/qec_phase5.bit` (`WNS = 0.000 ns`, `TNS = 0.000 ns`, `49,803` LUTs / `18.17%`, `48,992` FFs / `8.94%`).
+  - Installed `stim` 1.16.0, `pymatching` 2.4.0, `ninja` 1.13.2 on ZCU102 Ubuntu PS.
+  - First board run hit `PermissionError` on `/dev/mem` at `0x30000000` due to `CONFIG_STRICT_DEVMEM=y`; checked `/proc/iomem` and identified `58800000-787fffff : reserved` (512 MB reserved region in `HP0_DDR_LOW`).
+- **Files created or changed:**
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `sudo cat /proc/iomem` -> `58800000-787fffff : reserved`
+- **Git commit / branch:** `phase-5-ps-pl-loop`
+- **Problems found & how handled:** `0x30000000` blocked by `CONFIG_STRICT_DEVMEM`; use `--buf-phys 0x60000000` inside `58800000-787fffff`.
+- **Next step:** Run `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --buf-phys 0x60000000` on ZCU102.
