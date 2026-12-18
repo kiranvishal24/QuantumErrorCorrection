@@ -358,3 +358,18 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Merged `phase-7-correlated-pass` to `main`, tagged `phase-7-complete`, tagged `phase-8-start`, branched `phase-8-scale-optimise`.
 - **Problems found & how handled:** Adjusted `e2` initial weight from `6` to `5` (`5 >> 1 = 2` in pass 2) so pass 2 finishes on sweep 1 before `e1` (`w=4`).
 - **Next step:** Begin Phase 8 (Scale-up and optimisation: profile decode cycles, raise clock target, and document max supported `d` & limiting resource).
+
+## 2026-12-18 14:48:25 +0530 — Phase 8 Scaling Analysis & 150 MHz Clock Target
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 8 — Scale-up and optimisation
+- **What was done:**
+  - Documented baseline cycle profile, limiting resource (CLB LUTs), and max supported `d = 7` (current LUTRAM/FF architecture) vs `d = 11+` (future BRAM conversion) in `docs/PHASE8_SCALING_REPORT.md`.
+  - Raised `vivado/constraints/zcu102_clk.xdc` from `100 MHz` (`10.000 ns`) to `150 MHz` (`6.667 ns`).
+  - Wrote `vivado/PHASE8_GUI_INSTRUCTIONS.md`.
+- **Files created or changed:**
+  - `docs/PHASE8_SCALING_REPORT.md`, `vivado/constraints/zcu102_clk.xdc`, `vivado/PHASE8_GUI_INSTRUCTIONS.md`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:** None yet (awaiting Vivado 150 MHz `synth_1` + regression).
+- **Git commit / branch:** Committed and pushed on `phase-8-scale-optimise`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `xsim` regression and `150 MHz` `synth_1` in Vivado 2024.2 GUI per `vivado/PHASE8_GUI_INSTRUCTIONS.md`.
