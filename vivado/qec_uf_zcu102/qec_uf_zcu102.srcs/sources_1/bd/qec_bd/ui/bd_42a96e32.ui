@@ -1,0 +1,31 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"0.663636",
+   "Default View_TopLeft":"0,-764",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0 TLS
+#  -string -flagsOSRD
+preplace inst zynq_ultra_ps_e_0 -pg 1 -lvl 2 -x 740 -y -180 -defaultsOSRD
+preplace inst axi_dma_0 -pg 1 -lvl 1 -x 230 -y -460 -defaultsOSRD
+preplace inst uf_pl_top_0 -pg 1 -lvl 1 -x 230 -y -200 -defaultsOSRD
+preplace inst axi_smc -pg 1 -lvl 4 -x 1590 -y -340 -defaultsOSRD
+preplace inst rst_ps8_0_99M -pg 1 -lvl 3 -x 1260 -y -260 -defaultsOSRD
+preplace inst axi_smc_1 -pg 1 -lvl 4 -x 1590 -y -500 -defaultsOSRD
+preplace netloc zynq_ultra_ps_e_0_pl_clk0 1 0 4 10 -290 420 -280 1070 -370 1440
+preplace netloc zynq_ultra_ps_e_0_pl_resetn0 1 2 1 1080 -280n
+preplace netloc rst_ps8_0_99M_peripheral_aresetn 1 0 4 20 -340 NJ -340 1050J -380 1450
+preplace netloc zynq_ultra_ps_e_0_M_AXI_HPM0_FPD 1 2 2 1060 -360 NJ
+preplace netloc axi_smc_M00_AXI 1 0 5 20 -590 NJ -590 NJ -590 NJ -590 1740
+preplace netloc axi_smc_M01_AXI 1 0 5 30 -580 NJ -580 NJ -580 NJ -580 1750
+preplace netloc axi_dma_0_M_AXI_MM2S 1 1 3 NJ -520 NJ -520 N
+preplace netloc axi_smc_1_M00_AXI 1 1 4 430 -420 NJ -420 NJ -420 1730
+preplace netloc axi_dma_0_M_AXIS_MM2S 1 0 2 40 -310 410
+preplace netloc uf_pl_top_0_m_axis 1 0 2 50 -300 410
+levelinfo -pg 1 -10 230 740 1260 1590 1770
+pagesize -pg 1 -db -bbox -sgen -10 -760 1810 180
+"
+}
+{
+   "da_axi4_cnt":"3",
+   "da_zynq_ultra_ps_e_cnt":"1"
+}

@@ -55,6 +55,11 @@ module uf_axi_ctrl #(
     output reg  [ADJ_W-1:0]  tbl_addr,
     output reg  [63:0]       tbl_wdata,
 
+    // AXI-Lite Defect Write Port (single-shot fallback)
+    output reg               axi_defect_we,
+    output reg  [NODE_W-1:0] axi_defect_addr,
+    output reg               axi_defect_data,
+
     // Core Status & Performance Counter Inputs
     input  wire              core_busy,
     input  wire              core_done,
@@ -104,6 +109,9 @@ module uf_axi_ctrl #(
             tbl_sel          <= 2'd0;
             tbl_addr         <= 0;
             tbl_wdata        <= 64'd0;
+            axi_defect_we    <= 1'b0;
+            axi_defect_addr  <= 0;
+            axi_defect_data  <= 1'b0;
 
             sticky_done      <= 1'b0;
             last_pred_obs    <= 1'b0;
@@ -112,6 +120,7 @@ module uf_axi_ctrl #(
             core_start    <= 1'b0;
             core_soft_rst <= 1'b0;
             tbl_we        <= 1'b0;
+            axi_defect_we <= 1'b0;
 
             if (core_done) begin
                 sticky_done   <= 1'b1;
@@ -168,6 +177,13 @@ module uf_axi_ctrl #(
                             tbl_sel   <= graph_load_addr[1:0];
                             tbl_addr  <= graph_load_addr[2 +: ADJ_W];
                             tbl_wdata <= {s_axi_wdata, graph_load_data0};
+                        end
+                    end
+                    `REG_DEFECT_ADDR: axi_defect_addr <= s_axi_wdata[NODE_W-1:0];
+                    `REG_DEFECT_DATA: begin
+                        if (!core_busy) begin
+                            axi_defect_we   <= 1'b1;
+                            axi_defect_data <= s_axi_wdata[0];
                         end
                     end
                     default: ;

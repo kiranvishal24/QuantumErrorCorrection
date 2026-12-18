@@ -1,23 +1,25 @@
 # Handoff
 
-**Last updated:** 2026-12-15 14:48:53 +0530
+**Last updated:** 2026-12-18 12:21:31 +0530
 
 ## Current Phase
-- **Phase 4 Complete** -> Starting **Phase 5 (PS to PL integration and closed loop on the board)** on branch `phase-5-ps-pl-loop`.
+- **Phase 5 Complete** -> Starting **Phase 6 (Sliding-window streaming, round injector and backlog instrumentation)** on branch `phase-6-sliding-window`.
 
 ## What Is Finished
-- **Phase 0, Phase 2, Phase 3, Phase 4:** Complete (`phase-0-complete`, `phase-2-complete`, `phase-3-complete`, `phase-4-complete`). Phase 1 skipped per `CR-003`.
-- **Phase 4 Results:**
-  - `tb_uf_core_weighted.v` passed `202 / 202` tests in `xsim` (weighted vs plain + `d=3` Stim DEM + runtime AXI4-Lite reload to `d=5` Stim DEM without resynthesis).
-  - `uf_top` `synth_1` passed with `0` errors (`52,419` LUTs / `19.13%`, `48,068` FFs / `8.77%`).
+- **Phases 0, 2, 3, 4, 5:** Complete (`phase-0-complete` .. `phase-5-complete`). Phase 1 skipped per `CR-003`.
+- **Phase 5 Live ZCU102 Results (`d=3, r=6, p=0.005, 1000 shots`):**
+  - `PyMatching baseline: 30/1000 errors (LER = 0.03000)`
+  - `Hardware ZCU102 UF:  30/1000 errors (LER = 0.03000) in 0.60s`
+  - `Decode cycles: mean=4770.0, max=8236` (at 100 MHz: `47.7 us` mean, `82.4 us` max)
+  - Bitstream: `vivado/bitstreams/qec_phase5.bit` (`WNS = 0.000 ns`, `TNS = 0.000 ns`, `49,803` LUTs / `18.17%`, `48,992` FFs / `8.94%`).
 
 ## What Is In Progress
-- Starting Phase 5 (`phase-5-ps-pl-loop`):
-  - PL: AXI4-Stream single-shot wrapper (`rtl/uf_axis_bridge.v` + `rtl/uf_pl_top.v`) connecting AXI DMA MM2S/S2MM to `uf_top`.
-  - Vivado GUI guide for Zynq UltraScale+ MPSoC + AXI DMA Block Design, Implementation, and Bitstream generation.
-  - PS (Ubuntu on ZCU102 ARM): `/dev/mem` / UIO AXI-Lite + DMA driver + Stim sampler + PyMatching baseline + single-shot closed-loop runner.
+- Starting Phase 6 (`phase-6-sliding-window`):
+  - `rtl/round_injector.v` (configurable `T_round` pacing)
+  - `rtl/window_controller.v` (BRAM ring buffer, `commit + buffer` sliding windows, queue depth, overflow protection)
+  - `rtl/perf_counters.v` (decode cycles, queue depth, reaction time, deadline-miss flags)
+  - `tb/tb_window_stream.v` (pure Verilog `xsim` testbench for streaming, bounded queue below capacity, queue growth above capacity, and overflow).
 
 ## Exact Next Steps
-1. Tag `phase-5-start`, branch `phase-5-ps-pl-loop`.
-2. Implement `rtl/uf_axis_bridge.v`, `rtl/uf_pl_top.v`, and `tb/tb_uf_pl_top.v` (pure Verilog, `xsim`-verified).
-3. Implement PS software (`ps/qec_ps_driver.py` / `ps/qec_dma.c`) and `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
+1. Implement `rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`, and `tb/tb_window_stream.v`.
+2. Verify `tb_window_stream.v` in Vivado 2024.2 `xsim`.

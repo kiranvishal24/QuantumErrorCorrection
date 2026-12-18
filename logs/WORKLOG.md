@@ -192,3 +192,107 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Merged `phase-4-weighted-graph` to `main`, tagged `phase-4-complete`.
 - **Problems found & how handled:** None.
 - **Next step:** Tag `phase-5-start`, branch `phase-5-ps-pl-loop`, and implement Phase 5 (AXI-Stream MM2S/S2MM single-shot wrapper, Zynq PS + AXI DMA Vivado block design GUI guide, and PS Ubuntu Python/C control + Stim + PyMatching baseline pipeline).
+
+## 2026-12-15 14:52:30 +0530 — Phase 5 AXI-Stream Bridge, PL Top, PS Runner & BD Guide Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Medium)
+- **Phase / Task:** Phase 5 — PS to PL integration and closed loop on ZCU102
+- **What was done:**
+  - Implemented pure Verilog `rtl/uf_axis_bridge.v` (32-bit AXI4-Stream MM2S syndrome unpacker + S2MM 4-word result packet emitter) and `rtl/uf_pl_top.v`.
+  - Implemented pure Verilog `tb/tb_uf_pl_top.v` (50 `d=3` Stim shots via AXI4-Lite + AXI4-Stream).
+  - Implemented `ps/qec_ps_runner.py` (Stim, DEM table loader, AXI DMA simple mode, PyMatching baseline) and verified `--dry-run`.
+  - Wrote Vivado 2024.2 GUI Block Design + Bitstream instructions in `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
+  - Added `*.dcp` to `.gitignore`.
+- **Files created or changed:**
+  - `rtl/uf_axis_bridge.v`, `rtl/uf_pl_top.v`, `tb/tb_uf_pl_top.v`
+  - `ps/qec_ps_runner.py`, `vivado/PHASE5_GUI_INSTRUCTIONS.md`
+  - `.gitignore`, `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 ps/qec_ps_runner.py --dry-run --distance 3 --rounds 6 --shots 1000` -> `PyMatching baseline: 25/1000 errors (LER = 0.02500)`
+- **Git commit / branch:** Committed and pushed on `phase-5-ps-pl-loop`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_uf_pl_top.v` in `xsim`, builds `qec_bd` Block Design, and generates bitstream per `vivado/PHASE5_GUI_INSTRUCTIONS.md`.
+
+## 2026-12-15 15:03:58 +0530 — Fix AXI4-Stream Result Sampling Race in `tb_uf_pl_top.v`
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — Debug `tb_uf_pl_top.v` `xsim` failure
+- **What was done:**
+  - **Issue:** In `tb/tb_uf_pl_top.v`, `wait (m_axis_tvalid); res_w0 = m_axis_tdata; @(posedge clk);` was level-sensitive and sampled `m_axis_tdata` before the non-blocking assignment (`<=`) in `uf_axis_bridge.v` updated on `posedge clk`, causing all 50 shots to fail with `w0=w1, w2=0, tlast=0`.
+  - **Fix:** Added a synchronous `recv_axis_word` task that waits on `@(posedge clk); while (!m_axis_tvalid) @(posedge clk);` before reading `m_axis_tdata` and `m_axis_tlast`.
+- **Files created or changed:**
+  - `tb/tb_uf_pl_top.v` (commit `9b0a119`)
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `xsim` (`tb_uf_pl_top` before fix): `50 tests, 50 failures`
+- **Git commit / branch:** `9b0a119` on `phase-5-ps-pl-loop`.
+- **Problems found & how handled:** Testbench sampling race fixed; awaiting user re-run in Vivado `xsim`.
+- **Next step:** User re-runs `tb_uf_pl_top.v` in `xsim` and proceeds with `qec_bd` Block Design & Bitstream generation.
+
+## 2026-12-17 11:39:21 +0530 — ZCU102 Board Setup & `/dev/mem` Reserved DMA Buffer
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — ZCU102 Ubuntu PS setup and `/dev/mem` DMA buffer address
+- **What was done:**
+  - Verified `tb_uf_pl_top.v` in `xsim` (`50 tests, 0 failures`, `2,370,035 ns`).
+  - Built `qec_bd` Block Design (`Zynq UltraScale+ MPSoC` + `AXI DMA` Simple Mode + `uf_pl_top_0`), fixed `FREQ_HZ 99990005` / `ASSOCIATED_BUSIF` in `rtl/uf_pl_top.v` (`0941462`), and generated bitstream `vivado/bitstreams/qec_phase5.bit` (`WNS = 0.000 ns`, `TNS = 0.000 ns`, `49,803` LUTs / `18.17%`, `48,992` FFs / `8.94%`).
+  - Installed `stim` 1.16.0, `pymatching` 2.4.0, `ninja` 1.13.2 on ZCU102 Ubuntu PS.
+  - First board run hit `PermissionError` on `/dev/mem` at `0x30000000` due to `CONFIG_STRICT_DEVMEM=y`; checked `/proc/iomem` and identified `58800000-787fffff : reserved` (512 MB reserved region in `HP0_DDR_LOW`).
+- **Files created or changed:**
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `sudo cat /proc/iomem` -> `58800000-787fffff : reserved`
+- **Git commit / branch:** `phase-5-ps-pl-loop`
+- **Problems found & how handled:** `0x30000000` blocked by `CONFIG_STRICT_DEVMEM`; use `--buf-phys 0x60000000` inside `58800000-787fffff`.
+- **Next step:** Run `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --buf-phys 0x60000000` on ZCU102.
+
+## 2026-12-17 11:44:57 +0530 — Add AXI4-Lite Defect-Load Fallback (`REG_DEFECT_ADDR` / `REG_DEFECT_DATA`)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — Resolve `CONFIG_STRICT_DEVMEM=y` `/dev/mem` RAM `mmap` block
+- **What was done:**
+  - Confirmed `0x60000000` inside `58800000-787fffff` is also blocked by `CONFIG_STRICT_DEVMEM=y` on ZCU102 Ubuntu.
+  - Added `REG_DEFECT_ADDR` (`0x034`) and `REG_DEFECT_DATA` (`0x038`) to `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h`, `rtl/uf_axi_ctrl.v`, `rtl/uf_top.v`, and `rtl/uf_pl_top.v`.
+  - Updated `ps/qec_ps_runner.py` with `--axi-lite` mode (and automatic fallback on `PermissionError`).
+  - Logged `DEC-008` in `logs/DECISIONS.md`.
+- **Files created or changed:**
+  - `rtl/qec_uf_defs.vh`, `ps/qec_uf_defs.h`, `rtl/uf_axi_ctrl.v`, `rtl/uf_top.v`, `rtl/uf_pl_top.v`, `ps/qec_ps_runner.py` (`1a15bc8`)
+  - `logs/DECISIONS.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `sudo python3 ~/qec/qec_ps_runner.py ... --buf-phys 0x60000000` -> `PermissionError: [Errno 1] Operation not permitted`
+- **Git commit / branch:** `1a15bc8` on `phase-5-ps-pl-loop`.
+- **Problems found & how handled:** `CONFIG_STRICT_DEVMEM=y` blocks `/dev/mem` RAM `mmap`; bypassed via AXI4-Lite defect registers on `0xA0010000`.
+- **Next step:** User refreshes `uf_pl_top_0` in `qec_bd`, regenerates bitstream, and runs `qec_ps_runner.py --axi-lite` on ZCU102.
+
+## 2026-12-18 10:21:14 +0530 — Hardware Safety Audit & Rewrite of `ps/qec_ps_runner.py`
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — Audit against `.agents/rules.md`
+- **What was done:**
+  - Audited all workspace files touching `/dev/udmabuf*`, `mmap`, or FPGA registers (`ps/qec_ps_runner.py`).
+  - Fixed all 5 violations:
+    1. Added `Udmabuf` class opening `/dev/udmabufX` with `O_RDWR | O_SYNC` and zero `sync_for_cpu`/`sync_for_device` calls.
+    2. Replaced unyielding `while` spinlocks on `REG_STATUS` and `DMA_S2MM_DMASR` with `poll_until()` (`time.sleep(0.0001)` + 2.0s timeout).
+    3. Replaced hardcoded `0x30000000` with dynamic sysfs `phys_addr`/`size` reads and strict `check_bounds(offset, transfer_bytes)` checks.
+    4. Added `check_fpga_loaded()` (`/sys/class/fpga_manager/fpga0/state == "operating"`) and `try...finally` DMA halt (`DMACR = 0`) + clean unmap/close.
+  - Verified `--dry-run` passes (`PyMatching baseline: 25/1000 errors`).
+- **Files created or changed:**
+  - `ps/qec_ps_runner.py`
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 ps/qec_ps_runner.py --dry-run --distance 3 --rounds 6 --shots 1000` -> `PyMatching baseline: 25/1000 errors (LER = 0.02500)`
+- **Git commit / branch:** `phase-5-ps-pl-loop`
+- **Problems found & how handled:** None.
+- **Next step:** Copy updated `ps/qec_ps_runner.py` to ZCU102 and run with `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` (or `udmabuf0`).
+
+## 2026-12-18 12:21:31 +0530 — Phase 5 Complete (Live ZCU102 Closed-Loop Run Passed!)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — PS to PL integration and closed loop on ZCU102 exit gate
+- **What was done:**
+  - Converted `vivado/bitstreams/qec_phase5.bit` to `qec_phase5.bit.bin` via `bootgen` (`vivado/bitstreams/qec_phase5.bif`) and loaded onto ZCU102 via `sudo fpgautil -b ~/qec/qec_phase5.bit.bin`.
+  - Installed `stim 1.16.0` and `pymatching 2.4.0` on ZCU102 Ubuntu PS.
+  - Ran `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` on live ZCU102 hardware.
+  - Hardware ZCU102 UF matched PyMatching (`30/1000` errors, `LER = 0.03000`) in `0.60s` (`mean=4770.0` cycles, `max=8236` cycles), with zero timeouts.
+- **Files created or changed:**
+  - `vivado/bitstreams/qec_phase5.bif`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` -> `Hardware ZCU102 UF: 30/1000 errors (LER = 0.03000) in 0.60s; Decode cycles: mean=4770.0, max=8236`
+- **Git commit / branch:** Merged `phase-5-ps-pl-loop` to `main`, tagged `phase-5-complete`, tagged `phase-6-start`, branched `phase-6-sliding-window`.
+- **Problems found & how handled:** None.
+- **Next step:** Implement Phase 6 (`rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`, `tb/tb_window_stream.v`).
