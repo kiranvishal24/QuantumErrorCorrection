@@ -328,3 +328,18 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Merged `phase-6-sliding-window` to `main`, tagged `phase-6-complete`, tagged `phase-7-start`, branched `phase-7-correlated-pass`.
 - **Problems found & how handled:** Initial `T_round=1000` in Test 1 had 1 miss because `d=3` decode cycles (~4770 mean) exceeded `3000`; adjusted Test 1 to `T_round=3000` (`9000`-cycle budget).
 - **Next step:** Implement Phase 7 (correlated second pass) in `rtl/uf_core.v` and `tb/tb_uf_correlated.v`.
+
+## 2026-12-18 14:18:00 +0530 — Phase 7 Correlated Second Pass RTL & Testbench Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 7 — Correlated second pass
+- **What was done:**
+  - Added `edge_partner`, `edge_eff_weight`, `node_defect_orig`, and `ST_PASS2_REWEIGHT` to `rtl/uf_core.v` for `cfg_mode == QEC_MODE_CORRELATED` (`2`).
+  - Implemented `tb/tb_uf_correlated.v` testing runtime mode switching (`0 -> 1 -> 2`) and pass-2 partner reweighting, plus `vivado/PHASE7_GUI_INSTRUCTIONS.md`.
+- **Files created or changed:**
+  - `rtl/uf_core.v`
+  - `tb/tb_uf_correlated.v`, `vivado/PHASE7_GUI_INSTRUCTIONS.md`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:** None yet (awaiting Vivado `xsim` run).
+- **Git commit / branch:** Committed and pushed on `phase-7-correlated-pass`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_uf_correlated.v` in Vivado 2024.2 `xsim` per `vivado/PHASE7_GUI_INSTRUCTIONS.md`.

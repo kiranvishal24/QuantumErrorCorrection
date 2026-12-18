@@ -15,5 +15,5 @@
   - Add `tb/tb_uf_correlated.v` (pure Verilog `xsim` testbench) testing pass-1 vs. pass-2 reweighting and runtime mode switching (`0 -> 1 -> 2`).
 
 ## Exact Next Steps
-1. Update `rtl/uf_core.v` with `edge_partner` and `ST_PASS2_REWEIGHT` for `cfg_mode == 2`.
-2. Write `tb/tb_uf_correlated.v` and `vivado/PHASE7_GUI_INSTRUCTIONS.md`, then verify in Vivado `xsim`.
+1. User runs `tb/tb_uf_correlated.v` in Vivado 2024.2 `xsim` per `vivado/PHASE7_GUI_INSTRUCTIONS.md` and shares the summary line.
+2. Verify Phase 7 exit gate, merge `phase-7-correlated-pass` to `main`, and start Phase 8 (Scale-up and optimisation).
