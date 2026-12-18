@@ -9,7 +9,7 @@
 | 4 | Weighted growth and runtime graph loading | Passed | 2026-12-15 14:48:53 +0530 | `xsim`: `202 tests, 0 failures` (`tb/tb_uf_core_weighted.v`, `d=3` + runtime reload `d=5` Stim DEMs); `synth_1`: 0 errors, 52,419 LUTs (19.13%), 48,068 FFs (8.77%) (`vivado/reports/phase4_synth_util.rpt`) |
 | 5 | PS to PL integration and closed loop on the board | Passed | 2026-12-18 12:21:31 +0530 | ZCU102 live run (`d=3, r=6, 1000 shots`): HW UF `30/1000` (`LER=0.03000`) == PyMatching `30/1000` (`LER=0.03000`), mean `4770.0` cycles, max `8236` cycles; `qec_phase5.bit` (`WNS=0.000 ns`) |
 | 6 | Sliding-window streaming, round injector and backlog instrumentation | Passed | 2026-12-18 14:16:54 +0530 | `xsim` (`tb/tb_window_stream.v`): `wins=6 max_q=3 misses=4 failures=0` (`439,425 ns`) |
-| 7 | Correlated second pass | In progress | — | `rtl/uf_core.v` (`ST_PASS2_REWEIGHT`), `tb/tb_uf_correlated.v`; awaiting Vivado `xsim` run |
+| 7 | Correlated second pass | Passed | 2026-12-18 14:45:06 +0530 | `xsim` (`tb/tb_uf_correlated.v`): `plain=1(67 cyc) weighted=1(88 cyc) corr=0(152 cyc) failures=0` |
 | 8 | Scale-up and optimisation | Not started | — | — |
 | 9 | Characterisation campaign | Not started | — | — |
 | 10 | Optional extensions (post-Phase 9) | Not started | — | — |
