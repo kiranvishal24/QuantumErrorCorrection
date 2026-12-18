@@ -8,7 +8,7 @@
 | 3 | Union-Find core v1 (plain, small distance) | Passed | 2026-12-15 14:32:24 +0530 | `xsim`: `2009 tests, 0 failures` (`tb/tb_uf_core_plain.v`); `synth_1`: 0 errors, 51,523 LUTs (18.80%), 47,724 FFs (8.71%) (`vivado/reports/phase3_synth_util.rpt`) |
 | 4 | Weighted growth and runtime graph loading | Passed | 2026-12-15 14:48:53 +0530 | `xsim`: `202 tests, 0 failures` (`tb/tb_uf_core_weighted.v`, `d=3` + runtime reload `d=5` Stim DEMs); `synth_1`: 0 errors, 52,419 LUTs (19.13%), 48,068 FFs (8.77%) (`vivado/reports/phase4_synth_util.rpt`) |
 | 5 | PS to PL integration and closed loop on the board | Passed | 2026-12-18 12:21:31 +0530 | ZCU102 live run (`d=3, r=6, 1000 shots`): HW UF `30/1000` (`LER=0.03000`) == PyMatching `30/1000` (`LER=0.03000`), mean `4770.0` cycles, max `8236` cycles; `qec_phase5.bit` (`WNS=0.000 ns`) |
-| 6 | Sliding-window streaming, round injector and backlog instrumentation | In progress | — | `rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`, `tb/tb_window_stream.v`; awaiting Vivado `xsim` run |
+| 6 | Sliding-window streaming, round injector and backlog instrumentation | Passed | 2026-12-18 14:16:54 +0530 | `xsim` (`tb/tb_window_stream.v`): `wins=6 max_q=3 misses=4 failures=0` (`439,425 ns`) |
 | 7 | Correlated second pass | Not started | — | — |
 | 8 | Scale-up and optimisation | Not started | — | — |
 | 9 | Characterisation campaign | Not started | — | — |

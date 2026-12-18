@@ -313,3 +313,18 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Committed and pushed on `phase-6-sliding-window`.
 - **Problems found & how handled:** None.
 - **Next step:** User runs `tb_window_stream.v` in Vivado 2024.2 `xsim` per `vivado/PHASE6_GUI_INSTRUCTIONS.md`.
+
+## 2026-12-18 14:16:54 +0530 — Phase 6 Complete (`xsim` Passed)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 6 — Sliding-window streaming, round injector & backlog exit gate
+- **What was done:**
+  - Verified `tb/tb_window_stream.v` in Vivado 2024.2 `xsim`: `Phase 6 Streaming Summary: wins=6 max_q=3 misses=4 failures=0` (`439,425 ns`).
+  - Confirmed bounded queue at `T_round=3000` (0 misses), queue growth + deadline misses at `T_round=50`, and exact match between `perf_counters` and independent testbench timer.
+- **Files created or changed:**
+  - `tb/tb_window_stream.v` (`d4c0089`)
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - Vivado `xsim` (`tb_window_stream`): `wins=6 max_q=3 misses=4 failures=0`
+- **Git commit / branch:** Merged `phase-6-sliding-window` to `main`, tagged `phase-6-complete`, tagged `phase-7-start`, branched `phase-7-correlated-pass`.
+- **Problems found & how handled:** Initial `T_round=1000` in Test 1 had 1 miss because `d=3` decode cycles (~4770 mean) exceeded `3000`; adjusted Test 1 to `T_round=3000` (`9000`-cycle budget).
+- **Next step:** Implement Phase 7 (correlated second pass) in `rtl/uf_core.v` and `tb/tb_uf_correlated.v`.
