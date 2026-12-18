@@ -279,3 +279,20 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** `phase-5-ps-pl-loop`
 - **Problems found & how handled:** None.
 - **Next step:** Copy updated `ps/qec_ps_runner.py` to ZCU102 and run with `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` (or `udmabuf0`).
+
+## 2026-12-18 12:21:31 +0530 — Phase 5 Complete (Live ZCU102 Closed-Loop Run Passed!)
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — PS to PL integration and closed loop on ZCU102 exit gate
+- **What was done:**
+  - Converted `vivado/bitstreams/qec_phase5.bit` to `qec_phase5.bit.bin` via `bootgen` (`vivado/bitstreams/qec_phase5.bif`) and loaded onto ZCU102 via `sudo fpgautil -b ~/qec/qec_phase5.bit.bin`.
+  - Installed `stim 1.16.0` and `pymatching 2.4.0` on ZCU102 Ubuntu PS.
+  - Ran `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` on live ZCU102 hardware.
+  - Hardware ZCU102 UF matched PyMatching (`30/1000` errors, `LER = 0.03000`) in `0.60s` (`mean=4770.0` cycles, `max=8236` cycles), with zero timeouts.
+- **Files created or changed:**
+  - `vivado/bitstreams/qec_phase5.bif`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` -> `Hardware ZCU102 UF: 30/1000 errors (LER = 0.03000) in 0.60s; Decode cycles: mean=4770.0, max=8236`
+- **Git commit / branch:** Merged `phase-5-ps-pl-loop` to `main`, tagged `phase-5-complete`, tagged `phase-6-start`, branched `phase-6-sliding-window`.
+- **Problems found & how handled:** None.
+- **Next step:** Implement Phase 6 (`rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`, `tb/tb_window_stream.v`).
