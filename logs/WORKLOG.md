@@ -296,3 +296,20 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** Merged `phase-5-ps-pl-loop` to `main`, tagged `phase-5-complete`, tagged `phase-6-start`, branched `phase-6-sliding-window`.
 - **Problems found & how handled:** None.
 - **Next step:** Implement Phase 6 (`rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`, `tb/tb_window_stream.v`).
+
+## 2026-12-18 12:32:44 +0530 — Phase 6 Streaming RTL & Testbench Ready
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 6 — Sliding-window streaming, round injector & backlog instrumentation
+- **What was done:**
+  - Implemented pure Verilog `rtl/round_injector.v` (configurable `T_round` pacing).
+  - Implemented pure Verilog `rtl/window_controller.v` (BRAM ring buffer, `commit + buffer` sliding windows, queue depth, overflow flagging).
+  - Implemented pure Verilog `rtl/perf_counters.v` (total cycles, window count, max queue depth, max reaction time, deadline misses).
+  - Implemented `tb/tb_window_stream.v` (below-capacity vs overload streaming + independent cycle-timer check) and `vivado/PHASE6_GUI_INSTRUCTIONS.md`.
+- **Files created or changed:**
+  - `rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`
+  - `tb/tb_window_stream.v`, `vivado/PHASE6_GUI_INSTRUCTIONS.md`
+  - `docs/PHASE_STATUS.md`, `HANDOFF.md`, `logs/WORKLOG.md`
+- **Commands run & key results:** None yet (awaiting Vivado `xsim` run).
+- **Git commit / branch:** Committed and pushed on `phase-6-sliding-window`.
+- **Problems found & how handled:** None.
+- **Next step:** User runs `tb_window_stream.v` in Vivado 2024.2 `xsim` per `vivado/PHASE6_GUI_INSTRUCTIONS.md`.

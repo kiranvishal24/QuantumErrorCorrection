@@ -21,5 +21,5 @@
   - `tb/tb_window_stream.v` (pure Verilog `xsim` testbench for streaming, bounded queue below capacity, queue growth above capacity, and overflow).
 
 ## Exact Next Steps
-1. Implement `rtl/round_injector.v`, `rtl/window_controller.v`, `rtl/perf_counters.v`, and `tb/tb_window_stream.v`.
-2. Verify `tb_window_stream.v` in Vivado 2024.2 `xsim`.
+1. User runs `tb/tb_window_stream.v` in Vivado 2024.2 `xsim` per `vivado/PHASE6_GUI_INSTRUCTIONS.md` and shares the summary line.
+2. Verify Phase 6 exit gate, merge `phase-6-sliding-window` to `main`, and start Phase 7 (correlated second pass).
