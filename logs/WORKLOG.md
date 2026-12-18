@@ -259,3 +259,23 @@ Append-only chronological log of all project work. Every timestamp is taken from
 - **Git commit / branch:** `1a15bc8` on `phase-5-ps-pl-loop`.
 - **Problems found & how handled:** `CONFIG_STRICT_DEVMEM=y` blocks `/dev/mem` RAM `mmap`; bypassed via AXI4-Lite defect registers on `0xA0010000`.
 - **Next step:** User refreshes `uf_pl_top_0` in `qec_bd`, regenerates bitstream, and runs `qec_ps_runner.py --axi-lite` on ZCU102.
+
+## 2026-12-18 10:21:14 +0530 — Hardware Safety Audit & Rewrite of `ps/qec_ps_runner.py`
+- **Agent:** Antigravity (Gemini 4 Hydrogen Low)
+- **Phase / Task:** Phase 5 — Audit against `.agents/rules.md`
+- **What was done:**
+  - Audited all workspace files touching `/dev/udmabuf*`, `mmap`, or FPGA registers (`ps/qec_ps_runner.py`).
+  - Fixed all 5 violations:
+    1. Added `Udmabuf` class opening `/dev/udmabufX` with `O_RDWR | O_SYNC` and zero `sync_for_cpu`/`sync_for_device` calls.
+    2. Replaced unyielding `while` spinlocks on `REG_STATUS` and `DMA_S2MM_DMASR` with `poll_until()` (`time.sleep(0.0001)` + 2.0s timeout).
+    3. Replaced hardcoded `0x30000000` with dynamic sysfs `phys_addr`/`size` reads and strict `check_bounds(offset, transfer_bytes)` checks.
+    4. Added `check_fpga_loaded()` (`/sys/class/fpga_manager/fpga0/state == "operating"`) and `try...finally` DMA halt (`DMACR = 0`) + clean unmap/close.
+  - Verified `--dry-run` passes (`PyMatching baseline: 25/1000 errors`).
+- **Files created or changed:**
+  - `ps/qec_ps_runner.py`
+  - `logs/WORKLOG.md`
+- **Commands run & key results:**
+  - `python3 ps/qec_ps_runner.py --dry-run --distance 3 --rounds 6 --shots 1000` -> `PyMatching baseline: 25/1000 errors (LER = 0.02500)`
+- **Git commit / branch:** `phase-5-ps-pl-loop`
+- **Problems found & how handled:** None.
+- **Next step:** Copy updated `ps/qec_ps_runner.py` to ZCU102 and run with `sudo python3 ~/qec/qec_ps_runner.py --distance 3 --rounds 6 --shots 1000 --axi-lite` (or `udmabuf0`).
