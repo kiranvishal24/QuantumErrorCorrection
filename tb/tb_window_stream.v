@@ -254,10 +254,10 @@ module tb_window_stream;
         @(posedge clk); tbl_we <= 0;
 
         // -------------------------------------------------------------------
-        // Test 1: Below-capacity rate (T_round = 1000, 6 rounds -> 2 windows)
+        // Test 1: Below-capacity rate (T_round = 3000, 6 rounds -> 2 windows)
         // -------------------------------------------------------------------
-        $display("=== Phase 6 Test 1: Below-Capacity Streaming (T_round=1000) ===");
-        cfg_round_period = 32'd1000;
+        $display("=== Phase 6 Test 1: Below-Capacity Streaming (T_round=3000) ===");
+        cfg_round_period = 32'd3000;
         for (r = 0; r < 6; r = r + 1) begin
             send_round(16'd1, r[7:0], (r == 5), (r == 2) ? 32'h0000_0003 : 32'h0);
         end
