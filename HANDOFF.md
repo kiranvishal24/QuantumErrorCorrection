@@ -1,19 +1,18 @@
 # Handoff
 
-**Last updated:** 2026-12-18 14:16:54 +0530
+**Last updated:** 2026-12-18 14:45:06 +0530
 
 ## Current Phase
-- **Phase 6 Complete** -> Starting **Phase 7 (Correlated second pass)** on branch `phase-7-correlated-pass`.
+- **Phase 7 Complete** -> Starting **Phase 8 (Scale-up and optimisation)** on branch `phase-8-scale-optimise`.
 
 ## What Is Finished
-- **Phases 0, 2, 3, 4, 5, 6:** Complete (`phase-0-complete` .. `phase-6-complete`). Phase 1 skipped per `CR-003`.
-- **Phase 6 Results (`tb_window_stream.v` in `xsim`):** `wins=6 max_q=3 misses=4 failures=0` (`439,425 ns`).
+- **Phases 0, 2, 3, 4, 5, 6, 7:** Complete (`phase-0-complete` .. `phase-7-complete`). Phase 1 skipped per `CR-003`.
+- **Phase 7 Results (`tb_uf_correlated.v` in `xsim`):** `plain=1(67 cyc) weighted=1(88 cyc) corr=0(152 cyc) failures=0`.
 
 ## What Is In Progress
-- Starting Phase 7 (`phase-7-correlated-pass`):
-  - Add correlated partner edge ID (`edge_partner[0:MAX_EDGES-1]`, loaded from `tbl_wdata[45:32]` via `REG_GRAPH_LOAD_DATA1`) and two-pass reweighting FSM (`ST_PASS2_REWEIGHT`) to `rtl/uf_core.v` when `cfg_mode == QEC_MODE_CORRELATED` (`2`).
-  - Add `tb/tb_uf_correlated.v` (pure Verilog `xsim` testbench) testing pass-1 vs. pass-2 reweighting and runtime mode switching (`0 -> 1 -> 2`).
+- Starting Phase 8 (`phase-8-scale-optimise`):
+  - Profile decode cycles, raise PL clock target (`100 MHz -> 150/200 MHz`), and document maximum supported `d` and limiting resource on ZU9EG.
 
 ## Exact Next Steps
-1. Update `rtl/uf_core.v` with `edge_partner` and `ST_PASS2_REWEIGHT` for `cfg_mode == 2`.
-2. Write `tb/tb_uf_correlated.v` and `vivado/PHASE7_GUI_INSTRUCTIONS.md`, then verify in Vivado `xsim`.
+1. Document Phase 8 scaling & optimisation analysis (`docs/PHASE8_SCALING_REPORT.md`) and test `zcu102_clk.xdc` at `150 MHz` (`6.667 ns`) / `200 MHz` (`5.000 ns`).
+2. Re-run `xsim` regression and synthesis, then move to Phase 9 (Characterisation campaign on ZCU102).

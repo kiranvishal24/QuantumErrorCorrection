@@ -54,12 +54,13 @@ module uf_core #(
     reg [4:0]        node_deg      [0:MAX_NODES-1];
     reg              node_in_commit[0:MAX_NODES-1];
 
-    // Edge static: node_a, node_b, weight, obs, in_commit
+    // Edge static: node_a, node_b, weight, obs, in_commit, partner
     reg [NODE_W-1:0]   edge_node_a   [0:MAX_EDGES-1];
     reg [NODE_W-1:0]   edge_node_b   [0:MAX_EDGES-1];
     reg [WEIGHT_W-1:0] edge_weight   [0:MAX_EDGES-1];
     reg                edge_obs      [0:MAX_EDGES-1];
     reg                edge_in_commit[0:MAX_EDGES-1];
+    reg [EDGE_W-1:0]   edge_partner  [0:MAX_EDGES-1];
 
     // Adjacency list: edge_id
     reg [EDGE_W-1:0] adj_edge_id   [0:MAX_ADJ-1];
@@ -78,6 +79,7 @@ module uf_core #(
                     edge_weight[tbl_addr[EDGE_W-1:0]]    <= tbl_wdata[24 +: WEIGHT_W];
                     edge_obs[tbl_addr[EDGE_W-1:0]]       <= tbl_wdata[30];
                     edge_in_commit[tbl_addr[EDGE_W-1:0]] <= tbl_wdata[31];
+                    edge_partner[tbl_addr[EDGE_W-1:0]]   <= tbl_wdata[32 +: EDGE_W];
                 end
                 2'd2: begin
                     adj_edge_id[tbl_addr[ADJ_W-1:0]]     <= tbl_wdata[EDGE_W-1:0];
@@ -94,9 +96,11 @@ module uf_core #(
     reg [NODE_W-1:0]   uf_size     [0:MAX_NODES-1];
     reg                uf_parity   [0:MAX_NODES-1];
     reg                uf_bnd      [0:MAX_NODES-1];
-    reg                node_defect [0:MAX_NODES-1];
+    reg                node_defect     [0:MAX_NODES-1];
+    reg                node_defect_orig[0:MAX_NODES-1];
 
-    reg [WEIGHT_W-1:0] edge_growth [0:MAX_EDGES-1];
+    reg [WEIGHT_W-1:0] edge_eff_weight [0:MAX_EDGES-1];
+    reg [WEIGHT_W-1:0] edge_growth     [0:MAX_EDGES-1];
     reg                edge_merged [0:MAX_EDGES-1];
     reg                edge_corr   [0:MAX_EDGES-1];
 
@@ -127,9 +131,11 @@ module uf_core #(
         ST_PEEL_INT_SCAN = 5'd13,
         ST_PEEL_BFS_ADJ  = 5'd14,
         ST_PEEL_POP      = 5'd15,
-        ST_DONE          = 5'd16;
+        ST_DONE          = 5'd16,
+        ST_PASS2_REWEIGHT= 5'd17;
 
     reg [4:0]        state;
+    reg              pass2_active;
     reg [NODE_W-1:0] idx_n;
     reg [EDGE_W-1:0] idx_e;
     reg [4:0]        idx_deg;
@@ -163,6 +169,7 @@ module uf_core #(
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state         <= ST_IDLE;
+            pass2_active  <= 1'b0;
             busy          <= 1'b0;
             done          <= 1'b0;
             pred_obs      <= 1'b0;
@@ -185,7 +192,8 @@ module uf_core #(
 
             // Defect loading while idle
             if (defect_wr_en && !busy) begin
-                node_defect[defect_wr_addr] <= defect_wr_data;
+                node_defect[defect_wr_addr]      <= defect_wr_data;
+                node_defect_orig[defect_wr_addr] <= defect_wr_data;
             end
 
             if (busy) begin
@@ -196,6 +204,7 @@ module uf_core #(
                 ST_IDLE: begin
                     if (start) begin
                         busy          <= 1'b1;
+                        pass2_active  <= 1'b0;
                         pred_obs      <= 1'b0;
                         decode_cycles <= 32'd1;
                         grow_iters    <= 16'd0;
@@ -207,7 +216,8 @@ module uf_core #(
                 ST_INIT_NODES: begin
                     uf_parent[idx_n]    <= idx_n;
                     uf_size[idx_n]      <= {{(NODE_W-1){1'b0}}, 1'b1};
-                    uf_parity[idx_n]    <= node_defect[idx_n];
+                    uf_parity[idx_n]    <= pass2_active ? node_defect_orig[idx_n] : node_defect[idx_n];
+                    node_defect[idx_n]  <= pass2_active ? node_defect_orig[idx_n] : node_defect[idx_n];
                     uf_bnd[idx_n]       <= 1'b0;
                     peel_visited[idx_n] <= 1'b0;
                     if (idx_n + 1 >= cfg_num_nodes) begin
@@ -219,6 +229,9 @@ module uf_core #(
                 end
 
                 ST_INIT_EDGES: begin
+                    if (!pass2_active) begin
+                        edge_eff_weight[idx_e] <= edge_weight[idx_e];
+                    end
                     edge_growth[idx_e] <= 0;
                     edge_merged[idx_e] <= 1'b0;
                     edge_corr[idx_e]   <= 1'b0;
@@ -264,7 +277,7 @@ module uf_core #(
                         reg [EDGE_W-1:0]   e;
                         reg [WEIGHT_W-1:0] ew;
                         e  = adj_edge_id[node_adj_off[idx_n] + idx_deg];
-                        ew = get_eff_weight(cfg_mode, edge_node_b[e], edge_weight[e]);
+                        ew = get_eff_weight(cfg_mode, edge_node_b[e], edge_eff_weight[e]);
                         if (!edge_merged[e] && (edge_growth[e] < ew)) begin
                             edge_growth[e] <= edge_growth[e] + 1'b1;
                         end
@@ -288,7 +301,7 @@ module uf_core #(
                 ST_MERGE_EDGE: begin
                     begin : merge_chk_blk
                         reg [WEIGHT_W-1:0] ew;
-                        ew = get_eff_weight(cfg_mode, edge_node_b[idx_e], edge_weight[idx_e]);
+                        ew = get_eff_weight(cfg_mode, edge_node_b[idx_e], edge_eff_weight[idx_e]);
                         if (!edge_merged[idx_e] && (edge_growth[idx_e] >= ew)) begin
                             find_curr <= edge_node_a[idx_e];
                             state     <= ST_MERGE_FIND_A;
@@ -435,7 +448,12 @@ module uf_core #(
                         state               <= ST_PEEL_BFS_ADJ;
                     end else begin
                         if (idx_n + 1 >= cfg_num_nodes) begin
-                            state <= ST_DONE;
+                            if ((cfg_mode == `QEC_MODE_CORRELATED) && !pass2_active) begin
+                                idx_e <= 0;
+                                state <= ST_PASS2_REWEIGHT;
+                            end else begin
+                                state <= ST_DONE;
+                            end
                         end else begin
                             idx_n <= idx_n + 1'b1;
                         end
@@ -496,7 +514,12 @@ module uf_core #(
                             end
                         end else begin
                             if (idx_n + 1 >= cfg_num_nodes) begin
-                                state <= ST_DONE;
+                                if ((cfg_mode == `QEC_MODE_CORRELATED) && !pass2_active) begin
+                                    idx_e <= 0;
+                                    state <= ST_PASS2_REWEIGHT;
+                                end else begin
+                                    state <= ST_DONE;
+                                end
                             end else begin
                                 idx_n <= idx_n + 1'b1;
                                 state <= ST_PEEL_INT_SCAN;
@@ -514,6 +537,23 @@ module uf_core #(
                             end
                         end
                         bfs_head <= bfs_head - 1'b1;
+                    end
+                end
+
+                ST_PASS2_REWEIGHT: begin : pass2_blk
+                    reg [EDGE_W-1:0] p_edge;
+                    p_edge = edge_partner[idx_e];
+                    if (edge_corr[idx_e] && (p_edge < cfg_num_edges)) begin
+                        edge_eff_weight[p_edge] <= (edge_eff_weight[p_edge] > 6'd1) ?
+                                                   (edge_eff_weight[p_edge] >> 1) : 6'd1;
+                    end
+                    if (idx_e + 1 >= cfg_num_edges) begin
+                        pass2_active <= 1'b1;
+                        pred_obs     <= 1'b0;
+                        idx_n        <= 0;
+                        state        <= ST_INIT_NODES;
+                    end else begin
+                        idx_e <= idx_e + 1'b1;
                     end
                 end
 
