@@ -158,7 +158,7 @@ module tb_uf_correlated;
 
         load_table_entry(2'd1, 18'd0, {1'b1, 1'b0, 6'd2, 12'd1, 12'd0}, 32'd2);      // partner=e2
         load_table_entry(2'd1, 18'd1, {1'b1, 1'b1, 6'd4, 12'd3, 12'd2}, 32'h3FFF);  // no partner
-        load_table_entry(2'd1, 18'd2, {1'b1, 1'b0, 6'd6, 12'd3, 12'd2}, 32'h3FFF);  // no partner
+        load_table_entry(2'd1, 18'd2, {1'b1, 1'b0, 6'd5, 12'd3, 12'd2}, 32'h3FFF);  // no partner (5>>1=2 in pass 2)
 
         // Nodes + Adj: 0->{e0}, 1->{e0}, 2->{e1,e2}, 3->{e1,e2}
         load_table_entry(2'd0, 18'd0, {11'd0, 1'b1, 5'd1, 15'd0}, 32'd0);
